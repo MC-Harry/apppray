@@ -1502,8 +1502,15 @@ async function openEncM(id){
 async function sendEnc(id,k){
   if(!currentUser)return;
   var res;
-  try{res=await supa.from('prayer_encouragements').upsert({prayer_id:id,user_id:currentUser.id,msg_key:k,created_at:new Date().toISOString()},{onConflict:'prayer_id,user_id'});}catch(e){res={error:e};}
-  if(res&&res.error){console.warn('Encouragement :',res.error);showToast('⚠️',lang==='fr'?'Impossible d\'envoyer — vérifiez votre connexion':'Could not send — check your connection');return;}
+  var had=!!(REACTS[id]&&REACTS[id].my_enc);
+  try{
+    /* premier encouragement : ajout ; sinon : on change seulement le mot choisi */
+    res=had?await supa.from('prayer_encouragements').update({msg_key:k,created_at:new Date().toISOString()}).eq('prayer_id',id).eq('user_id',currentUser.id)
+           :await supa.from('prayer_encouragements').insert({prayer_id:id,user_id:currentUser.id,msg_key:k});
+    if(res&&res.error&&res.error.code==='23505')
+      res=await supa.from('prayer_encouragements').update({msg_key:k,created_at:new Date().toISOString()}).eq('prayer_id',id).eq('user_id',currentUser.id);
+  }catch(e){res={error:e};}
+  if(res&&res.error){console.warn('Encouragement :',res.error);showToast('⚠️',(lang==='fr'?'Impossible d\'envoyer':'Could not send')+(res.error.code?' (code '+res.error.code+')':' — '+(lang==='fr'?'vérifiez votre connexion':'check your connection')));return;}
   closeModDirect('enc-m');
   showToast('💬',lang==='fr'?'Encouragement envoyé 🙏':'Encouragement sent 🙏');
   await loadReactions([id]);refreshReactUI(id);
