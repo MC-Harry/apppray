@@ -666,7 +666,7 @@ Matthieu 18:19</div>
     <div class="topbar-right">
       <button class="lang-btn" onclick="toggleLang()" id="fd-lang">EN</button>
       <div class="tb-btn" onclick="openNotifCenter()">🔔<div class="notif-dot"></div></div>
-      <div class="av-btn" onclick="navTo('profile')">H</div>
+      <div class="av-btn" onclick="navTo('profile')">?</div>
     </div>
   </header>
   <div class="urgent-banner" id="ub"><span class="ub-icon">🚨</span><span class="ub-txt" id="ub-txt">3 prières urgentes dans votre réseau</span><span class="ub-close" onclick="closeUB()">✕</span></div>
@@ -702,7 +702,7 @@ Matthieu 18:19</div>
     <div class="logo">A<span class="r">PPP</span>RAY</div>
     <div class="topbar-right">
       <button class="lang-btn" onclick="toggleLang()" id="ex-lang">EN</button>
-      <div class="av-btn" onclick="navTo('profile')">H</div>
+      <div class="av-btn" onclick="navTo('profile')">?</div>
     </div>
   </header>
   <div class="search-bar"><div class="sw"><span class="si">🔍</span><input class="s-inp" id="s-inp" type="text" oninput="handleSearch(this)"/><span class="s-clr" id="s-clr" onclick="clearSearch()">✕</span></div></div>
@@ -758,51 +758,26 @@ Matthieu 18:19</div>
     </div>
   </header>
   <div class="scroll-area" id="pro-scroll">
-    <div class="cover-band"><button class="cover-edit-btn" onclick="showToast('🖼️',t('soon'))" id="cover-edit">✏️ Modifier la couverture</button></div>
+    <div class="cover-band"></div>
     <div class="pro-hdr fade-in">
-      <div class="pav-wrap"><div class="pav">H</div><div class="pav-v">✓</div><div class="pav-e" onclick="showToast('📷',t('soon'))">📷</div></div>
-      <div class="pname" id="pro-name">Harry MC-Harry</div>
-      <div class="phandle">@mc.harry · <span id="pro-since">Membre depuis Juin 2025</span></div>
-      <div class="pbio" id="pro-bio">Pasteur · Conférencier · Créateur de contenu. La Réunion 🇷🇪 — Là où la foi rencontre la scène.</div>
+      <div class="pav-wrap"><div class="pav" id="pro-av">?</div></div>
+      <div class="pname" id="pro-name"></div>
+      <div class="phandle"><span id="pro-since"></span></div>
+      <div class="pbio" id="pro-bio">Membre AppPray</div>
       <div class="pmeta">
-        <span class="pmi">📍 <span>La Réunion, France</span></span>
-        <span class="pmi">🌍 <span id="pro-langs">Français · Anglais · Créole</span></span>
-        <span class="pmi" id="pro-church-wrap">⛪ <span id="pro-church">Église Évangélique</span></span>
+        <span class="pmi" id="pro-church-wrap" style="display:none">⛪ <span id="pro-church"></span></span>
       </div>
       <div class="p-acts">
         <button class="btn-edit-p" onclick="openEditProM()" id="pro-edit-btn">✏️ Modifier le profil</button>
-        <button class="btn-share-p" onclick="showToast('🔗',t('soon'))">↗️</button>
       </div>
     </div>
-    <div class="stats-grid fade-in">
-      <div class="stat-box"><span class="stat-n red">24</span><span class="stat-l" id="sl-pr">Prières publiées</span></div>
-      <div class="stat-box"><span class="stat-n">1 847</span><span class="stat-l" id="sl-pp">Ont prié pour moi</span></div>
-      <div class="stat-box"><span class="stat-n gold">7</span><span class="stat-l" id="sl-an">Réponses reçues</span></div>
-      <div class="stat-box"><span class="stat-n">3</span><span class="stat-l" id="sl-gr">Groupes actifs</span></div>
-    </div>
-    <div class="imp-sect fade-in">
-      <div class="imp-hdr">
-        <span class="imp-lbl" id="imp-lbl">Niveau d'impact spirituel</span>
-        <span class="imp-lvl"><span id="imp-lvl">Niveau 4</span> — <span id="imp-name">Intercesseur</span></span>
-      </div>
-      <div class="prog-track"><div class="prog-fill" id="pro-fill"></div></div>
-      <div class="badges-row">
-        <div class="badge-pill earned">🙏 <span id="pb1t">Intercesseur fidèle</span></div>
-        <div class="badge-pill earned">✨ <span id="pb2t">7 exaucements</span></div>
-        <div class="badge-pill earned">🌍 <span id="pb3t">Prière mondiale</span></div>
-        <div class="badge-pill earned">⭐ <span id="pb4t">Fondateur AppPray</span></div>
-        <div class="badge-pill">🏆 <span id="pb5t">50 prières (bientôt)</span></div>
-      </div>
-    </div>
-    <div class="don-strip fade-in" onclick="openDonM()">
-      <span class="don-icon">❤️</span>
-      <div class="don-info"><div class="don-ttl" id="don-ttl">Soutenir la vision AppPray</div><div class="don-sb" id="don-sb">Gratuit pour prier — votre don construit la suite.</div></div>
-      <button class="don-cta-b" onclick="event.stopPropagation();openDonM()" id="don-cta">Faire un don</button>
+    <div class="stats-grid fade-in" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-box"><span class="stat-n red" id="pst-pr">0</span><span class="stat-l" id="sl-pr">Prières publiées</span></div>
+      <div class="stat-box"><span class="stat-n" id="pst-pp">0</span><span class="stat-l" id="sl-pp">Ont prié pour moi</span></div>
+      <div class="stat-box"><span class="stat-n gold" id="pst-an">0</span><span class="stat-l" id="sl-an">Réponses reçues</span></div>
     </div>
     <div class="tabs">
       <button class="tab active" onclick="proTab('prayers',this)" id="pt-pr">Mes prières</button>
-      <button class="tab" onclick="proTab('testi',this)" id="pt-te">Témoignages</button>
-      <button class="tab" onclick="proTab('journey',this)" id="pt-jo">Parcours</button>
     </div>
     <div id="pro-content"></div>
     <div style="height:1rem"></div>
@@ -882,7 +857,7 @@ pt1:'1–10 membres',pp1:'Gratuit',pt2:'11–50 membres',pp2:'9,99€ / mois',pt
 pro_since:'Membre depuis',pro_edit:'✏️ Modifier le profil',cover_edit:'✏️ Modifier la couverture',
 sl_pr:'Prières publiées',sl_pp:'Ont prié pour moi',sl_an:'Réponses reçues',sl_gr:'Groupes actifs',
 imp_l:'Niveau d\'impact spirituel',imp_lv:'Niveau 4',imp_n:'Intercesseur',
-pb1:'Intercesseur fidèle',pb2:'7 exaucements',pb3:'Prière mondiale',pb4:'Fondateur AppPray',pb5:'50 prières (bientôt)',
+pb1:'Intercesseur fidèle',pb2:'7 exaucements',pb3:'Prière mondiale',pb4:'Premiers pas',pb5:'50 prières (bientôt)',
 don_t:'Soutenir la vision AppPray',don_s:'Gratuit pour prier — votre don construit la suite.',don_cta:'Faire un don',
 pt_pr:'Mes prières',pt_te:'Témoignages',pt_jo:'Parcours',
 a_lbl_p:'Exaucé ✨',o_lbl_p:'En cours',u_lbl_p:'Urgent',
@@ -944,7 +919,7 @@ pt1:'1–10 members',pp1:'Free',pt2:'11–50 members',pp2:'€9.99 / month',pt3:
 pro_since:'Member since',pro_edit:'✏️ Edit profile',cover_edit:'✏️ Edit cover',
 sl_pr:'Prayers posted',sl_pp:'Prayed for me',sl_an:'Answers received',sl_gr:'Active groups',
 imp_l:'Spiritual impact level',imp_lv:'Level 4',imp_n:'Intercessor',
-pb1:'Faithful intercessor',pb2:'7 answers',pb3:'Global prayer',pb4:'AppPray founder',pb5:'50 prayers (soon)',
+pb1:'Faithful intercessor',pb2:'7 answers',pb3:'Global prayer',pb4:'First steps',pb5:'50 prayers (soon)',
 don_t:'Support the AppPray vision',don_s:'Free to pray — your donation builds what\'s next.',don_cta:'Donate',
 pt_pr:'My prayers',pt_te:'Testimonies',pt_jo:'Journey',
 a_lbl_p:'Answered ✨',o_lbl_p:'Ongoing',u_lbl_p:'Urgent',
@@ -958,6 +933,8 @@ cb_t:'Create a new group',cb_d:'Family, cell group, church, missionary network.'
 };
 function t(k){return TR[lang][k]||k;}
 function fmtN(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':n;}
+/* Échappe le texte saisi par les membres avant de l'insérer dans la page (anti-XSS) */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function setTxt(id,v){var el=document.getElementById(id);if(el&&v!==undefined)el.textContent=v;}
 function openSettings(){
   var isConn=!!currentUser;
@@ -981,8 +958,8 @@ function openSettings(){
     isConn?(
       '<div style="padding:0.75rem 0;border-bottom:1px solid var(--border);margin-bottom:0.5rem">'+
       '<div style="font-family:var(--font-ui);font-size:0.62rem;color:var(--text-muted);margin-bottom:0.2rem">'+lbl_conn+'</div>'+
-      '<div style="font-family:var(--font-ui);font-size:0.78rem;font-weight:500;color:var(--text)">'+userName+'</div>'+
-      '<div style="font-family:var(--font-ui);font-size:0.62rem;color:var(--text-muted)">'+userEmail+'</div></div>'
+      '<div style="font-family:var(--font-ui);font-size:0.78rem;font-weight:500;color:var(--text)">'+esc(userName)+'</div>'+
+      '<div style="font-family:var(--font-ui);font-size:0.62rem;color:var(--text-muted)">'+esc(userEmail)+'</div></div>'
     ):(
       '<div style="font-family:var(--font-ui);font-size:0.72rem;color:var(--text-muted);padding:0.75rem 0;border-bottom:1px solid var(--border);margin-bottom:0.5rem">'+lbl_demo+'</div>'
     ),
@@ -1052,17 +1029,7 @@ function onEnter(id){
   else if(id==='groups'){renderGrpTab(activeGrpTab);}
   else if(id==='profile'){
     renderProTab(activeProTab);
-    // Afficher les vraies infos du profil
-    if(currentProfile){
-      setTxt('pro-name', currentProfile.display_name||'');
-      setTxt('pro-bio', currentProfile.bio||'Membre AppPray');
-      setTxt('pro-church', currentProfile.church||'');
-      if(!currentProfile.church){
-        var cw=document.getElementById('pro-church-wrap');
-        if(cw) cw.style.display='none';
-      }
-    }
-    setTimeout(function(){var pf=document.getElementById('pro-fill');if(pf)pf.style.width='68%';},400);
+    renderProfileHeader();
   }
 }
 
@@ -1098,7 +1065,7 @@ function applyLang(){
   setHTML('plan-txt',t('plan_txt'));setTxt('plan-up',lang==='fr'?'Évoluer':'Upgrade');setTxt('grp-create-btn',t('create_grp'));
   setTxt('gtm',t('grp_mine'));setTxt('gte',t('grp_exp'));
   var gti=document.getElementById('gti');if(gti)gti.innerHTML=t('grp_inv')+(invitCount>0?' <span class="tab-badge" id="inv-badge">'+invitCount+'</span>':'');
-  setTxt('pro-since',t('pro_since')+' Juin 2025');setTxt('pro-langs',t('pro_langs'));
+  renderProfileHeader();
   setTxt('pro-edit-btn',t('pro_edit'));setTxt('cover-edit',t('cover_edit'));
   setTxt('sl-pr',t('sl_pr'));setTxt('sl-pp',t('sl_pp'));setTxt('sl-an',t('sl_an'));setTxt('sl-gr',t('sl_gr'));
   setTxt('imp-lbl',t('imp_l'));setTxt('imp-lvl',t('imp_lv'));setTxt('imp-name',t('imp_n'));
@@ -1467,30 +1434,30 @@ function renderFeed(){
   cards.innerHTML=fps.map(cardHTML).join('');
 }
 function cardHTML(p){
-  var hp=prayedIds.has(p.id),cnt=hp?p.count+1:p.count,isExp=expandedIds.has(p.id);
+  var hp=prayedIds.has(p.id),cnt=hp?p.count+1:p.count,isExp=expandedIds.has(String(p.id));
   var d={title:p.title[lang]||p.title.fr,body:p.body[lang]||p.body.fr,time:p.time[lang]||p.time.fr,upd:p.update?(p.update[lang]||p.update.fr):null};
   var cls='prayer-card'+(p.status==='urgent'?' urgent':p.status==='answered'?' answered':'');
   var bcls={urgent:'sbadge sb-u',ongoing:'sbadge sb-o',answered:'sbadge sb-a'}[p.status];
   var blbl={urgent:t('u_lbl'),ongoing:t('o_lbl'),answered:t('a_lbl')}[p.status];
-  var userName=p.anon?t('anon_u'):p.user;
-  var avStyle=p.anon?'background:var(--surface);border:1px dashed var(--border-hi);color:var(--text-muted)':'background:'+p.col;
+  var userName=esc(p.anon?t('anon_u'):p.user);
+  var avStyle=p.anon?'background:var(--surface);border:1px dashed var(--border-hi);color:var(--text-muted)':'background:'+esc(p.col);
   var avS=['#B91C1C','#1D4ED8','#065F46','#7C3AED'],avL=['J','P','A','L'];
   return '<div class="'+cls+'" id="fc-'+p.id+'">'+
     '<div class="card-inner">'+
       '<div class="card-hdr">'+
-        '<div class="uav" style="'+avStyle+'">'+(p.anon?'?':p.av)+(p.online&&!p.anon?'<div class="av-on"></div>':'')+
+        '<div class="uav" style="'+avStyle+'">'+(p.anon?'?':esc(p.av))+(p.online&&!p.anon?'<div class="av-on"></div>':'')+
         '</div>'+
         '<div style="flex:1;min-width:0"><div class="uname">'+userName+'</div>'+
-          '<div class="umeta"><span class="uflag">'+p.flag+'</span><span class="uloc">'+p.loc+'</span><span class="utime">'+d.time+'</span></div>'+
+          '<div class="umeta"><span class="uflag">'+p.flag+'</span><span class="uloc">'+esc(p.loc)+'</span><span class="utime">'+d.time+'</span></div>'+
         '</div>'+
         '<span class="'+bcls+'"><span class="sdot"></span>'+blbl+'</span>'+
       '</div>'+
       (p.status==='answered'?'<div class="celeb-wrap"><span style="font-size:1.3rem">✨</span><div><div class="celeb-txt">'+t('celeb_t')+'</div><div class="celeb-cnt">'+fmtN(cnt)+' '+t('celeb_s')+'</div></div></div>':'')+
-      (d.upd?'<div class="upd-tag"><span style="font-size:0.85rem;flex-shrink:0;margin-top:1px">📢</span><span class="upd-txt">'+d.upd+'</span></div>':'')+
+      (d.upd?'<div class="upd-tag"><span style="font-size:0.85rem;flex-shrink:0;margin-top:1px">📢</span><span class="upd-txt">'+esc(d.upd)+'</span></div>':'')+
       (p.vocal?'<div class="vocal-tag"><div class="vbars"><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div><div class="vbar"></div></div>'+(lang==='fr'?'Message vocal':'Voice message')+'</div>':'')+
-      '<div class="card-title">'+d.title+'</div>'+
-      '<div class="card-body'+(isExp?'':' cl')+'">'+d.body+'</div>'+
-      '<button class="rm-btn" onclick="toggleExp('+p.id+')">'+(isExp?t('collapse'):t('read_more'))+'</button>'+
+      '<div class="card-title">'+esc(d.title)+'</div>'+
+      '<div class="card-body'+(isExp?'':' cl')+'">'+esc(d.body)+'</div>'+
+      '<button class="rm-btn" onclick="toggleExp(\''+p.id+'\')">'+(isExp?t('collapse'):t('read_more'))+'</button>'+
       '<div class="pctr">'+
         '<div class="av-stack">'+avS.map(function(c,i){return '<div class="sav" style="background:'+c+'">'+avL[i]+'</div>';}).join('')+'</div>'+
         '<span class="ctxt"><strong>'+fmtN(cnt)+'</strong> '+(p.status==='answered'?(cnt===1?t('have_prayed_1'):t('have_prayed')):(cnt===1?t('praying_1'):t('praying')))+'</span>'+
@@ -1507,7 +1474,7 @@ function cardHTML(p){
     '</div>'+
   '</div>';
 }
-function toggleExp(id){if(expandedIds.has(id))expandedIds.delete(id);else expandedIds.add(id);renderFeed();}
+function toggleExp(id){id=String(id);if(expandedIds.has(id))expandedIds.delete(id);else expandedIds.add(id);renderFeed();}
 function togglePray(e,id){
   var was=prayedIds.has(id);
   if(was){
@@ -1551,6 +1518,7 @@ function liveMsg(){return fmtN(2847)+' '+t('live_s');}
 
 /* ═══════ PUBLISH MODAL ═══════ */
 function openPubM(){
+  pubVis=0;
   var cats=CM[lang];
   var html='<div class="modal-ov" onclick="closeMod(event,\'pub-m\')">'+
     '<div class="modal" onclick="event.stopPropagation()">'+
@@ -1575,7 +1543,8 @@ function openPubM(){
 function closeMod(e,id){if(e&&!e.target.classList.contains('modal-ov'))return;var el=document.getElementById(id);if(el)el.remove();document.body.style.overflow='';}
 function closeModDirect(id){var el=document.getElementById(id);if(el)el.remove();document.body.style.overflow='';}
 function setMCat(i){modalCat=i;document.querySelectorAll('.m-cat').forEach(function(c,idx){c.classList.toggle('active',idx===i);});}
-function selMVis(el){document.querySelectorAll('.m-opt').forEach(function(o){o.classList.remove('active');});el.classList.add('active');}
+var pubVis=0; /* 0 = Monde, 1 = Groupes, 2 = Privé */
+function selMVis(el){var all=document.querySelectorAll('#pub-m .m-opt');all.forEach(function(o){o.classList.remove('active');});el.classList.add('active');pubVis=Array.prototype.indexOf.call(all,el);if(pubVis<0)pubVis=0;}
 function toggleAnon(){anonOn=!anonOn;var at=document.getElementById('anon-tog');if(at)at.classList.toggle('on',anonOn);}
 function checkPM(){var v=document.getElementById('pm-ttl').value;document.getElementById('pm-ch').textContent=v.length+' / 80';document.getElementById('pm-sub').disabled=v.trim().length<3;}
 async function submitPrayer(){
@@ -1595,16 +1564,16 @@ async function submitPrayer(){
         body:body||'',
         category:catKey,
         status:'ongoing',
-        visibility:'world',
+        visibility:['world','groups','private'][pubVis]||'world',
         is_anonymous:anonOn,
         country:currentProfile?currentProfile.country||'':'',
         support_count:0
       };
       var res=await supa.from('prayers').insert(insData).select().single();
       if(res.error)throw res.error;
-      // Ajouter au feed local
+      // Ajouter au feed local (seulement si la prière est visible par le monde)
       var np=res.data;
-      PRAYERS.unshift({
+      if(np.visibility==='world') PRAYERS.unshift({
         id:np.id,
         user:anonOn?t('anon_u'):(currentProfile?currentProfile.display_name:'Moi'),
         anon:anonOn,
@@ -1631,7 +1600,8 @@ async function submitPrayer(){
   var pw=document.getElementById('pub-m');if(pw)pw.remove();
   document.body.style.overflow='';
   renderCatBar();renderFeed();
-  showToast('🙏',t('published'));
+  var visMsg=pubVis===2?(lang==='fr'?'Prière privée enregistrée — visible par vous seul':'Private prayer saved — only you can see it'):pubVis===1?(lang==='fr'?'Prière enregistrée pour vos groupes':'Prayer saved for your groups'):t('published');
+  showToast(pubVis===2?'🔒':'🙏',visMsg);
   spawnConfettiGold();
 }
 /* PTR */
@@ -1648,7 +1618,7 @@ var COUNTRIES=[{flag:'🇫🇷',name:'France',count:'1.2k',pct:38},{flag:'🇳�
 var TRENDING=[{rank:1,cat:{fr:'Santé',en:'Health'},title:{fr:'Pour les malades du monde entier',en:'For the sick around the world'},count:'34.2k',arr:'↑',flags:['🇳🇬','🇧🇷','🇺🇸']},{rank:2,cat:{fr:'Urgence',en:'Urgent'},title:{fr:'Situation en zone de conflit — Prions pour la paix',en:'Situation in conflict zone — Pray for peace'},count:'18.7k',arr:'↑↑',flags:['🇫🇷','🇨🇩','🇮🇳']},{rank:3,cat:{fr:'Mission',en:'Mission'},title:{fr:'Intercesseurs pour Chennai — Novembre 2026',en:'Intercessors for Chennai — November 2026'},count:'12.1k',arr:'↑',flags:['🇮🇳','🇷🇪','🇿🇦']},{rank:4,cat:{fr:'Famille',en:'Family'},title:{fr:'Les familles brisées — restauration et amour',en:'Broken families — restoration and love'},count:'9.8k',arr:'→',flags:['🇺🇸','🇧🇷','🇫🇷']},{rank:5,cat:{fr:'Finances',en:'Finances'},title:{fr:'Provision divine pour les familles dans le besoin',en:'Divine provision for families in need'},count:'7.4k',arr:'↑',flags:['🇨🇲','🇨🇩','🇸🇳']}];
 var CHALS=[{id:1,title:{fr:'30 jours de prière pour l\'Afrique',en:'30 days of prayer for Africa'},desc:{fr:'Priez chaque jour pour un pays africain différent. Rejoignez des milliers d\'intercesseurs.',en:'Pray each day for a different African country. Join thousands of intercessors.'},pct:68,target:'10 000',curr:'6 847',days:12},{id:2,title:{fr:'Mission Chennai — Novembre 2026',en:'Chennai Mission — November 2026'},desc:{fr:'21 jours de préparation spirituelle pour la conférence GGMM.',en:'21 days of spiritual preparation for the GGMM conference.'},pct:34,target:'5 000',curr:'1 720',days:21},{id:3,title:{fr:'7 jours pour les persécutés',en:'7 days for the persecuted'},desc:{fr:'Une semaine d\'intercession intensive pour nos frères et sœurs qui souffrent.',en:'A week of intensive intercession for our brothers and sisters who suffer.'},pct:89,target:'8 000',curr:'7 123',days:3}];
 var TESTIS_EXP=[{av:'P',col:'#1D4ED8',name:'Pastor Emmanuel N.',flag:'🇳🇬',time:{fr:'il y a 2j',en:'2d ago'},title:{fr:'Opération cardiaque réussie',en:'Successful heart surgery'},body:{fr:'Il y a 3 semaines, je vous demandais de prier pour mon opération cardiaque. Aujourd\'hui je témoigne que Dieu est fidèle. Gloire à Dieu !',en:'3 weeks ago I asked you to pray for my heart surgery. Today I testify that God is faithful. Glory to God!'},r:[147,203,289]},{av:'M',col:'#065F46',name:'Marie-Claire K.',flag:'🇨🇩',time:{fr:'il y a 4j',en:'4d ago'},title:{fr:'Emploi retrouvé après 6 mois de prière',en:'Job found after 6 months of prayer'},body:{fr:'Six mois de prière, six mois d\'attente, six mois de confiance. Aujourd\'hui je commence un nouveau travail. Merci à tous !',en:'Six months of prayer, waiting, trust. Today I start a new job. Thank you all!'},r:[89,134,201]},{av:'S',col:'#7C3AED',name:'Sœur Adaeze M.',flag:'🇮🇳',time:{fr:'il y a 1 sem.',en:'1w ago'},title:{fr:'Notre équipe missionnaire est rentrée saine et sauve',en:'Our missionary team returned safe and sound'},body:{fr:'Après 3 semaines dans une zone à risque, notre équipe est rentrée. La protection de Dieu était réelle.',en:'After 3 weeks in a high-risk area, our team returned. God\'s protection was real.'},r:[212,178,345]}];
-var INTERS=[{av:'H',col:'#B91C1C',nm:'Harry MC',ct:'1.2k',on:true,g:true},{av:'P',col:'#1D4ED8',nm:'Pastor E.',ct:'847',on:true,g:true},{av:'S',col:'#7C3AED',nm:'Sister A.',ct:'634',on:false,g:false},{av:'M',col:'#065F46',nm:'Marie-C.',ct:'521',on:true,g:false},{av:'J',col:'#92400E',nm:'Jean-B.',ct:'312',on:false,g:false},{av:'L',col:'#065F46',nm:'Lydia M.',ct:'298',on:true,g:false}];
+var INTERS=[{av:'H',col:'#B91C1C',nm:'Daniel R.',ct:'1.2k',on:true,g:true},{av:'P',col:'#1D4ED8',nm:'Pastor E.',ct:'847',on:true,g:true},{av:'S',col:'#7C3AED',nm:'Sister A.',ct:'634',on:false,g:false},{av:'M',col:'#065F46',nm:'Marie-C.',ct:'521',on:true,g:false},{av:'J',col:'#92400E',nm:'Jean-B.',ct:'312',on:false,g:false},{av:'L',col:'#065F46',nm:'Lydia M.',ct:'298',on:true,g:false}];
 
 function expTab(tab,btn){document.querySelectorAll('#p-explore .tab').forEach(function(t){t.classList.remove('active');});btn.classList.add('active');activeExpTab=tab;renderExpTab(tab);}
 function renderExpTab(tab){var s=document.getElementById('exp-scroll');s.innerHTML='';setTimeout(function(){if(tab==='monde')renderMonde();else if(tab==='trends')renderTrends();else if(tab==='chals')renderChals();else if(tab==='events')renderEvents();else renderTestisExp();},20);}
@@ -1783,14 +1753,14 @@ function renderEvents(){
       EVENTS.map(function(ev){
         var joined=rsvpedEventIds.has(ev.id);
         var prof=ev.profiles||{};
-        var scopeLbl=ev.visibility==='world'?(lang==='fr'?'🌍 Monde':'🌍 World'):('👥 '+(ev.group_name||(lang==='fr'?'Groupe':'Group')));
+        var scopeLbl=ev.visibility==='world'?(lang==='fr'?'🌍 Monde':'🌍 World'):('👥 '+esc(ev.group_name||(lang==='fr'?'Groupe':'Group')));
         return '<div style="background:var(--abyss);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:0.6rem">'+
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.6rem;margin-bottom:0.5rem">'+
             '<div style="font-family:var(--font-ui);font-size:0.65rem;letter-spacing:0.08em;color:var(--gold);text-transform:uppercase">'+fmtEventDate(ev.scheduled_at)+'</div>'+
             '<div style="font-family:var(--font-ui);font-size:0.62rem;color:var(--text-muted)">'+scopeLbl+'</div>'+
           '</div>'+
-          '<div style="font-family:var(--font-ui);font-weight:500;font-size:1rem;color:var(--text);margin-bottom:0.3rem">'+ev.title+'</div>'+
-          (ev.description?'<div style="font-family:var(--font-ui);font-size:0.78rem;color:var(--text-dim);line-height:1.5;margin-bottom:0.6rem">'+ev.description+'</div>':'')+
+          '<div style="font-family:var(--font-ui);font-weight:500;font-size:1rem;color:var(--text);margin-bottom:0.3rem">'+esc(ev.title)+'</div>'+
+          (ev.description?'<div style="font-family:var(--font-ui);font-size:0.78rem;color:var(--text-dim);line-height:1.5;margin-bottom:0.6rem">'+esc(ev.description)+'</div>':'')+
           '<div style="display:flex;justify-content:space-between;align-items:center">'+
             '<span style="font-family:var(--font-ui);font-size:0.68rem;color:var(--text-muted)">🙏 '+(ev.rsvp_count||0)+' '+(lang==='fr'?'participants':'joining')+'</span>'+
             '<button onclick="toggleRSVP(\''+ev.id+'\')" style="font-family:var(--font-ui);font-size:0.7rem;letter-spacing:0.06em;padding:0.4rem 0.8rem;border-radius:20px;border:1px solid '+(joined?'var(--gold)':'var(--border)')+';background:'+(joined?'var(--gold-glow)':'transparent')+';color:'+(joined?'var(--gold-light)':'var(--text-dim)')+';cursor:pointer">'+(joined?(lang==='fr'?'✓ Je serai en prière':'✓ I\'ll be praying'):(lang==='fr'?'Je serai en prière':'I\'ll be praying'))+'</button>'+
@@ -2007,38 +1977,56 @@ function createGroup(){
 }
 
 /* ═══════ PROFIL DATA ═══════ */
-var MY_PRAYERS=[
-  {id:1,title:{fr:'Projet AppPray — Que Dieu guide chaque étape',en:'AppPray Project — May God guide every step'},body:{fr:'Seigneur, je Te confie ce projet. Que chaque décision soit guidée par Ta sagesse.',en:'Lord, I entrust this project to You. May every decision be guided by Your wisdom.'},count:214,status:'ongoing',cat:{fr:'Projets',en:'Projects'},date:{fr:'il y a 2j',en:'2d ago'},replies:12},
-  {id:2,title:{fr:'Conférence Chennai — Mission Inde Nov. 2026',en:'Chennai Conference — India Mission Nov. 2026'},body:{fr:'Invitation confirmée de l\'évêque I.M. Dhas — Dieu a ouvert la porte.',en:'Invitation confirmed from Bishop I.M. Dhas — God opened the door.'},count:89,status:'answered',cat:{fr:'Mission',en:'Mission'},date:{fr:'il y a 3 sem.',en:'3w ago'},replies:6},
-  {id:3,title:{fr:'Notre nouvelle maison — Dieu pourvoit',en:'Our new home — God provides'},body:{fr:'Nous sommes désormais propriétaires à La Réunion. Merci Seigneur.',en:'We are now homeowners in La Réunion. Thank you Lord.'},count:342,status:'answered',cat:{fr:'Famille',en:'Family'},date:{fr:'il y a 2 mois',en:'2 months ago'},replies:28},
-  {id:4,title:{fr:'Le sitcom — que Dieu inspire chaque scène',en:'The sitcom — may God inspire every scene'},body:{fr:'Production en cours. Que l\'humour serve la lumière.',en:'Production underway. May humor serve the light.'},count:156,status:'ongoing',cat:{fr:'Projets',en:'Projects'},date:{fr:'il y a 1 mois',en:'1 month ago'},replies:9},
-];
-var MY_TESTIS=[
-  {icon:'✨',title:{fr:'Conférence Chennai',en:'Chennai Conference'},date:{fr:'Il y a 3 semaines',en:'3 weeks ago'},text:{fr:'Après des semaines de prière, l\'invitation officielle est arrivée. L\'évêque I.M. Dhas nous a contactés directement. Dieu a précédé nos pas.',en:'After weeks of prayer, the official invitation arrived. Bishop I.M. Dhas contacted us directly. God preceded our steps.'},r:[47,63,89]},
-  {icon:'🏠',title:{fr:'Notre nouvelle maison',en:'Our new home'},date:{fr:'Il y a 2 mois',en:'2 months ago'},text:{fr:'Ce que nous demandions depuis des années s\'est accompli. Nous sommes désormais propriétaires à La Réunion. Gloire à Dieu !',en:'What we had been asking for years was accomplished. We are now homeowners in La Réunion. Glory to God!'},r:[112,98,134]},
-];
-var JOURNEY=[
-  {dot:'gold',date:{fr:'Juin 2025 — Lancement',en:'June 2025 — Launch'},text:{fr:'<strong>Rejoint AppPray</strong> — Première prière publiée pour le projet.',en:'<strong>Joined AppPray</strong> — First prayer posted for the project.'}},
-  {dot:'',date:{fr:'Juillet 2025',en:'July 2025'},text:{fr:'<strong>Badge Intercesseur</strong> — 100 prières soutenues.',en:'<strong>Intercessor badge</strong> — 100 prayers supported.'}},
-  {dot:'gold',date:{fr:'Août 2025 — Exaucement',en:'August 2025 — Answer'},text:{fr:'<strong>Maison acquise ✨</strong> — Prière de longue date exaucée à La Réunion.',en:'<strong>Home acquired ✨</strong> — Long-standing prayer answered in La Réunion.'}},
-  {dot:'blue',date:{fr:'Octobre 2025 — Mission',en:'October 2025 — Mission'},text:{fr:'<strong>Invitation Chennai confirmée</strong> — Conférence GGMM, Novembre 2026.',en:'<strong>Chennai invitation confirmed</strong> — GGMM Conference, November 2026.'}},
-  {dot:'green',date:{fr:'Décembre 2025',en:'December 2025'},text:{fr:'<strong>Badge Fondateur</strong> — Parmi les premiers 500 membres d\'AppPray.',en:'<strong>Founder badge</strong> — Among the first 500 AppPray members.'}},
-  {dot:'',date:{fr:"Aujourd'hui",en:'Today'},text:{fr:'<strong>AppPray en construction</strong> — La prière mondiale commence ici.',en:'<strong>AppPray under construction</strong> — Global prayer starts here.'}},
-];
+var MY_PRAYERS=[],MY_TESTIS=[],JOURNEY=[];
 var reactedT=new Set();
 
 function proTab(tab,btn){document.querySelectorAll('#p-profile .tab').forEach(function(t){t.classList.remove('active');});btn.classList.add('active');activeProTab=tab;renderProTab(tab);}
 function renderProTab(tab){var c=document.getElementById('pro-content');c.innerHTML='';setTimeout(function(){if(tab==='prayers')renderMyPrayers();else if(tab==='testi')renderMyTestis();else renderJourney();},20);}
 
-function renderMyPrayers(){
+/* En-tête du profil : uniquement les vraies infos du membre connecté */
+function renderProfileHeader(){
+  var p=currentProfile||{};
+  setTxt('pro-name',p.display_name||(currentUser?'':(lang==='fr'?'Mode démonstration':'Demo mode')));
+  setTxt('pro-bio',p.bio||(lang==='fr'?'Membre AppPray':'AppPray member'));
+  var av=document.getElementById('pro-av');
+  if(av){av.textContent=p.avatar_letter||'?';if(p.avatar_color)av.style.background=p.avatar_color;}
+  var since='';
+  if(currentUser&&currentUser.created_at){
+    try{since=t('pro_since')+' '+new Date(currentUser.created_at).toLocaleDateString(lang==='fr'?'fr-FR':'en-GB',{month:'long',year:'numeric'});}catch(e){}
+  }
+  setTxt('pro-since',since);
+  setTxt('pro-church',p.church||'');
+  var cw=document.getElementById('pro-church-wrap');if(cw)cw.style.display=p.church?'':'none';
+}
+function visLabel(v){
+  if(v==='private')return lang==='fr'?'🔒 Privé':'🔒 Private';
+  if(v==='groups')return lang==='fr'?'👥 Groupes':'👥 Groups';
+  return lang==='fr'?'🌍 Monde':'🌍 World';
+}
+async function renderMyPrayers(){
   var c=document.getElementById('pro-content');
-  c.innerHTML=MY_PRAYERS.map(function(p){
-    var bcls={answered:'mc-b a',ongoing:'mc-b o',urgent:'mc-b u'}[p.status];
-    var blbl={answered:t('a_lbl_p'),ongoing:t('o_lbl_p'),urgent:t('u_lbl_p')}[p.status];
-    return '<div class="mc'+(p.status==='answered'?' ans':p.status==='urgent'?' urg':'')+'">'+
-      '<div class="mc-hdr"><div class="mc-ttl">'+p.title[lang]+'</div><span class="'+bcls+'"><span class="mc-dot"></span>'+blbl+'</span></div>'+
-      '<div class="mc-body">'+p.body[lang]+'</div>'+
-      '<div class="mc-foot"><span class="mc-stat">🙏 '+p.count+'</span><span class="mc-stat">💬 '+p.replies+'</span><span class="mc-stat">📂 '+p.cat[lang]+'</span><span class="mc-date">'+p.date[lang]+'</span></div>'+
+  var empty=function(msg){c.innerHTML='<div style="padding:2.5rem 1rem;text-align:center;color:var(--text-dim)"><div style="font-size:2rem;margin-bottom:0.7rem;opacity:0.5">🙏</div><div style="font-family:var(--font-display);font-style:italic;font-size:1.05rem;line-height:1.6">'+msg+'</div></div>';};
+  if(!currentUser){empty(lang==='fr'?'Connectez-vous pour retrouver vos prières.':'Log in to see your prayers.');return;}
+  c.innerHTML='<div style="padding:2rem;text-align:center;color:var(--text-dim);font-size:0.9rem">'+(lang==='fr'?'Chargement…':'Loading…')+'</div>';
+  var res;
+  try{
+    res=await supa.from('prayers').select('id,title,body,status,category,visibility,support_count,reply_count,created_at')
+      .eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+  }catch(e){res={error:e};}
+  if(res.error){console.warn('Mes prières:',res.error);empty(lang==='fr'?'Impossible de charger vos prières. Vérifiez votre connexion.':'Could not load your prayers. Check your connection.');return;}
+  var list=res.data||[];
+  var tot=0,ans=0;list.forEach(function(p){tot+=p.support_count||0;if(p.status==='answered')ans++;});
+  setTxt('pst-pr',String(list.length));setTxt('pst-pp',fmtN(tot));setTxt('pst-an',String(ans));
+  if(!list.length){empty(lang==='fr'?'Vous n\'avez pas encore publié de prière.':'You have not posted a prayer yet.');return;}
+  c.innerHTML=list.map(function(p){
+    var st=p.status||'ongoing';
+    var bcls={answered:'mc-b a',ongoing:'mc-b o',urgent:'mc-b u'}[st]||'mc-b o';
+    var blbl={answered:t('a_lbl_p'),ongoing:t('o_lbl_p'),urgent:t('u_lbl_p')}[st]||t('o_lbl_p');
+    var ci=CK.indexOf(p.category);var cat=(ci>0&&CM[lang][ci-1])?CM[lang][ci-1]:'';
+    return '<div class="mc'+(st==='answered'?' ans':st==='urgent'?' urg':'')+'">'+
+      '<div class="mc-hdr"><div class="mc-ttl">'+esc(p.title)+'</div><span class="'+bcls+'"><span class="mc-dot"></span>'+blbl+'</span></div>'+
+      (p.body?'<div class="mc-body">'+esc(p.body)+'</div>':'')+
+      '<div class="mc-foot"><span class="mc-stat">🙏 '+(p.support_count||0)+'</span><span class="mc-stat">'+visLabel(p.visibility)+'</span>'+(cat?'<span class="mc-stat">'+cat+'</span>':'')+'<span class="mc-date">'+timeAgo(p.created_at,lang)+'</span></div>'+
     '</div>';
   }).join('');
 }
@@ -2063,16 +2051,17 @@ function renderJourney(){
 
 /* ═══════ EDIT PROFIL MODAL ═══════ */
 function openEditProM(){
+  var cp=currentProfile||{};
   var html='<div class="modal-ov" onclick="closeMod(event,\'ep-m\')"><div class="modal" onclick="event.stopPropagation()">'+
     '<div class="modal-handle" onclick="closeModDirect(\'ep-m\')"></div>'+
     '<div class="modal-close" onclick="closeModDirect(\'ep-m\')">✕</div>'+
     '<div class="modal-head"><div class="modal-title">'+t('em_t')+'</div></div>'+
     '<div class="modal-body">'+
-      '<div class="m-field"><label class="m-lbl">'+t('em_nm')+'</label><input class="m-inp" id="ep-nm" type="text" value="Harry MC-Harry"/></div>'+
-      '<div class="m-field"><label class="m-lbl">'+t('em_bi')+'</label><textarea class="m-ta" id="ep-bio">Pasteur · Conférencier · Créateur de contenu. La Réunion 🇷🇪</textarea></div>'+
-      '<div class="m-field"><label class="m-lbl">'+t('em_lo')+'</label><input class="m-inp" id="ep-loc" type="text" value="La Réunion, France"/></div>'+
+      '<div class="m-field"><label class="m-lbl">'+t('em_nm')+'</label><input class="m-inp" id="ep-nm" type="text" value="'+esc(cp.display_name)+'"/></div>'+
+      '<div class="m-field"><label class="m-lbl">'+t('em_bi')+'</label><textarea class="m-ta" id="ep-bio">'+esc(cp.bio)+'</textarea></div>'+
+      '<div class="m-field"><label class="m-lbl">'+t('em_lo')+'</label><input class="m-inp" id="ep-loc" type="text" value="'+esc(cp.city||cp.country)+'"/></div>'+
       '<div class="m-field"><label class="m-lbl">'+t('em_ch')+' <span style="color:var(--text-muted);font-size:0.48rem;text-transform:none;letter-spacing:0.05em;font-weight:400">'+(lang==='fr'?'(facultatif)':'(optional)')+'</span></label>'+
-        '<input class="m-inp" id="ep-ch" type="text" value="Église Évangélique"/>'+
+        '<input class="m-inp" id="ep-ch" type="text" value="'+esc(cp.church)+'"/>'+
         '<div class="m-hint">'+t('em_hint')+'</div></div>'+
       '<div class="m-field"><label class="m-lbl">'+t('em_li')+'</label><input class="m-inp" id="ep-li" type="text" placeholder="https://..."/></div>'+
       '<button class="m-submit" onclick="saveProfile()">'+t('em_sb')+'</button>'+
@@ -2118,9 +2107,9 @@ function selDon(el,amt){
   var sub=document.getElementById('don-sub');if(sub)sub.textContent=amt!==null?(lang==='fr'?'Faire un don de '+amt+'€ ❤️':'Donate '+amt+'€ ❤️'):(lang==='fr'?'Confirmer mon don ❤️':'Confirm donation ❤️');
 }
 function submitDon(){
-  var amt=donAmt||parseInt(document.getElementById('don-free').value)||0;
+  /* Les dons ne sont pas encore ouverts : aucun paiement n'est simulé */
   var dm=document.getElementById('don-m');if(dm)dm.remove();document.body.style.overflow='';
-  showToast('❤️',t('don_conf').replace('{amt}',amt));spawnConfettiGold();
+  showToast('ℹ️',lang==='fr'?'Les dons ne sont pas encore ouverts.':'Donations are not open yet.');
 }
 
 /* ═══════ TOAST ═══════ */
