@@ -798,7 +798,7 @@ Matthieu 18:19</div>
 /* ═══════ STATE ═══════ */
 var lang='fr',currentPage='splash',termsOk=false,obStep=1,fpOk=false;
 var anonOn=false,modalCat=0,donAmt=10,selEmoji='🙏';
-var EVENTS=[],rsvpedEventIds=new Set(),evModalCat=0,evVis='group',evGroupId=null,eventsLoaded=false;
+var isModerator=null,EVENTS=[],rsvpedEventIds=new Set(),evModalCat=0,evVis='group',evGroupId=null,eventsLoaded=false;
 var prayedIds=new Set(),expandedIds=new Set();
 var activeCat='all',activeExpTab='monde',activeGrpTab='mine',activeProTab='prayers';
 var joinedGroups=new Set([1,2,3]),dismissedInvites=new Set(),joinedChallenges=new Set();
@@ -981,7 +981,7 @@ function openSettings(){
 async function doLogout(){
   if(rtChannel){try{supa.removeChannel(rtChannel);}catch(e){}rtChannel=null;}
   await supa.auth.signOut();
-  currentUser=null;currentProfile=null;
+  currentUser=null;currentProfile=null;isModerator=null;
   prayedIds.clear();
   var sm=document.getElementById('set-m');if(sm)sm.remove();
   document.body.style.overflow='';
@@ -1728,14 +1728,18 @@ async function subscribeToPush(){
 /* ═══════ RENDEZ-VOUS DE PRIÈRE PROGRAMMÉ ═══════ */
 async function loadEvents(){
   try{
+    if(currentUser&&isModerator===null){
+      try{var mq=await supa.from('moderators').select('user_id').eq('user_id',currentUser.id).maybeSingle();isModerator=!!(mq&&!mq.error&&mq.data);}catch(e){isModerator=false;}
+    }
     var res=await supa.from('prayer_events')
       .select('*')
-      .eq('status','approved')
       .gte('scheduled_at',new Date(Date.now()-3600000).toISOString())
       .order('scheduled_at',{ascending:true})
       .limit(50);
     if(res.error||!res.data) return false;
-    EVENTS=res.data.filter(function(e){return e.visibility==='world'||joinedGroups.has(Number(e.group_id));});
+    EVENTS=res.data.filter(function(e){return e.visibility==='world'||(currentUser&&e.user_id===currentUser.id)||joinedGroups.has(Number(e.group_id));});
+    /* rendez-vous en attente en premier pour le modérateur */
+    EVENTS.sort(function(a,b){var pa=a.status==='pending'?0:1,pb=b.status==='pending'?0:1;return pa-pb||new Date(a.scheduled_at)-new Date(b.scheduled_at);});
     if(currentUser){
       var r=await supa.from('event_rsvps').select('event_id').eq('user_id',currentUser.id);
       if(!r.error&&r.data) r.data.forEach(function(x){rsvpedEventIds.add(x.event_id);});
@@ -1773,10 +1777,13 @@ function renderEvents(){
           '</div>'+
           '<div style="font-family:var(--font-ui);font-weight:500;font-size:1rem;color:var(--text);margin-bottom:0.3rem">'+esc(ev.title)+'</div>'+
           (ev.description?'<div style="font-family:var(--font-ui);font-size:0.78rem;color:var(--text-dim);line-height:1.5;margin-bottom:0.6rem">'+esc(ev.description)+'</div>':'')+
-          '<div style="display:flex;justify-content:space-between;align-items:center">'+
+          (ev.status==='pending'
+            ? '<div style="font-family:var(--font-ui);font-size:0.85rem;color:var(--gold);margin-bottom:0.6rem">⏳ '+(lang==='fr'?'En attente de validation':'Awaiting approval')+'</div>'+
+              (isModerator?'<div style="display:flex;gap:0.5rem"><button onclick="moderateEvent(\''+ev.id+'\',true)" style="flex:1;min-height:44px;font-family:var(--font-ui);font-size:0.9rem;border-radius:8px;border:1px solid var(--gold);background:var(--gold-glow);color:var(--gold-light);cursor:pointer">✓ '+(lang==='fr'?'Valider':'Approve')+'</button><button onclick="moderateEvent(\''+ev.id+'\',false)" style="flex:1;min-height:44px;font-family:var(--font-ui);font-size:0.9rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer">✕ '+(lang==='fr'?'Refuser':'Reject')+'</button></div>':'')
+            : '<div style="display:flex;justify-content:space-between;align-items:center">'+
             '<span style="font-family:var(--font-ui);font-size:0.68rem;color:var(--text-muted)">🙏 '+(ev.rsvp_count||0)+' '+(lang==='fr'?'participants':'joining')+'</span>'+
             '<button onclick="toggleRSVP(\''+ev.id+'\')" style="font-family:var(--font-ui);font-size:0.7rem;letter-spacing:0.06em;padding:0.4rem 0.8rem;border-radius:20px;border:1px solid '+(joined?'var(--gold)':'var(--border)')+';background:'+(joined?'var(--gold-glow)':'transparent')+';color:'+(joined?'var(--gold-light)':'var(--text-dim)')+';cursor:pointer">'+(joined?(lang==='fr'?'✓ Je serai en prière':'✓ I\'ll be praying'):(lang==='fr'?'Je serai en prière':'I\'ll be praying'))+'</button>'+
-          '</div>'+
+          '</div>')+
         '</div>';
       }).join('')+
       '<div style="height:0.5rem"></div>';
@@ -1785,24 +1792,46 @@ function renderEvents(){
 function rdvCreateBannerHTML(){
   return '<div class="create-banner" onclick="openEventM()"><div class="cb-icon">＋</div><div class="cb-ttl">'+(lang==='fr'?'Créer un rendez-vous':'Create a prayer moment')+'</div><div class="cb-desc">'+(lang==='fr'?'Proposez un moment de prière collective à une date précise':'Propose a collective prayer moment at a specific date')+'</div></div>';
 }
+var rsvpBusy=false;
 async function toggleRSVP(id){
-  if(!currentUser){showToast('🔒',lang==='fr'?'Connecte-toi pour participer':'Log in to join');return;}
+  if(!currentUser){showToast('🔒',lang==='fr'?'Connectez-vous pour participer':'Log in to join');return;}
+  if(rsvpBusy)return;
+  rsvpBusy=true;
   var joined=rsvpedEventIds.has(id);
-  var ev=EVENTS.find(function(e){return e.id===id;});
+  var res;
   try{
-    if(joined){
-      await supa.from('event_rsvps').delete().eq('event_id',id).eq('user_id',currentUser.id);
-      rsvpedEventIds.delete(id);
-      if(ev)ev.rsvp_count=Math.max(0,(ev.rsvp_count||1)-1);
-    } else {
-      await supa.from('event_rsvps').insert({event_id:id,user_id:currentUser.id});
-      rsvpedEventIds.add(id);
-      if(ev)ev.rsvp_count=(ev.rsvp_count||0)+1;
-      showToast('🙏',lang==='fr'?'Rendez-vous ajouté':'Added to your moments');
-    }
-    await supa.from('prayer_events').update({rsvp_count:ev?ev.rsvp_count:0}).eq('id',id);
-    renderEvents();
-  }catch(e){console.warn('RSVP:',e);showToast('⚠️',lang==='fr'?'Erreur':'Error');}
+    res=joined
+      ? await supa.from('event_rsvps').delete().eq('event_id',id).eq('user_id',currentUser.id)
+      : await supa.from('event_rsvps').insert({event_id:id,user_id:currentUser.id});
+  }catch(e){res={error:e};}
+  if(res&&res.error&&res.error.code!=='23505'){
+    console.warn('RSVP:',res.error);
+    showToast('⚠️',lang==='fr'?'Impossible d\'enregistrer — vérifiez votre connexion':'Could not save — check your connection');
+  } else if(joined){
+    rsvpedEventIds.delete(id);
+  } else {
+    rsvpedEventIds.add(id);
+    showToast('🙏',lang==='fr'?'Rendez-vous ajouté':'Added to your moments');
+  }
+  rsvpBusy=false;
+  renderEvents(); /* recharge le vrai nombre de participants */
+}
+async function moderateEvent(id,ok){
+  if(!isModerator)return;
+  if(!ok&&!confirmRefus(id))return;
+  var res;
+  try{res=await supa.rpc('moderate_event',{p_id:id,p_ok:ok});}catch(e){res={error:e};}
+  if(res&&res.error){console.warn('Modération:',res.error);showToast('⚠️',lang==='fr'?'Action impossible':'Action failed');return;}
+  showToast(ok?'✅':'🗑️',ok?(lang==='fr'?'Rendez-vous validé et publié':'Prayer moment approved'):(lang==='fr'?'Rendez-vous refusé':'Prayer moment rejected'));
+  renderEvents();
+}
+var refusArme=null;
+function confirmRefus(id){
+  /* double appui pour refuser (pas de fenêtre de confirmation du navigateur) */
+  if(refusArme===id){refusArme=null;return true;}
+  refusArme=id;showToast('✕',lang==='fr'?'Appuyez encore sur Refuser pour confirmer':'Tap Reject again to confirm');
+  setTimeout(function(){if(refusArme===id)refusArme=null;},4000);
+  return false;
 }
 function openEventM(){
   if(!currentUser){showToast('🔒',lang==='fr'?'Connecte-toi pour créer un rendez-vous':'Log in to create a prayer moment');return;}
@@ -1857,15 +1886,14 @@ async function submitEvent(){
       scheduled_at:scheduledAt,
       visibility:evVis,
       group_id:grp?String(grp.id):null,
-      group_name:grp?grp.name:null,
-      status:'approved',
-      rsvp_count:0
+      group_name:grp?grp.name:null
     };
     var res=await supa.from('prayer_events').insert(insData).select().single();
     if(res.error)throw res.error;
     var em=document.getElementById('ev-m');if(em)em.remove();
     document.body.style.overflow='';
-    showToast('📅',lang==='fr'?'Rendez-vous programmé':'Prayer moment scheduled');
+    if(res.data&&res.data.status==='pending') showToast('⏳',lang==='fr'?'Rendez-vous envoyé — il sera publié après validation':'Sent — it will be published after approval');
+    else showToast('📅',lang==='fr'?'Rendez-vous programmé':'Prayer moment scheduled');
     renderEvents();
   }catch(err){
     console.error('Erreur rendez-vous:',err);
