@@ -1843,8 +1843,10 @@ function renderEvents(){
       '<div style="height:0.5rem"></div>';
   });
 }
+function refreshEventsBtn(){renderEvents();showToast('✓',lang==='fr'?'Actualisé':'Refreshed');}
 function rdvCreateBannerHTML(){
-  return '<div class="create-banner" onclick="openEventM()"><div class="cb-icon">＋</div><div class="cb-ttl">'+(lang==='fr'?'Créer un rendez-vous':'Create a prayer moment')+'</div><div class="cb-desc">'+(lang==='fr'?'Proposez un moment de prière collective à une date précise':'Propose a collective prayer moment at a specific date')+'</div></div>';
+  return '<button onclick="refreshEventsBtn()" style="display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;min-height:44px;margin-bottom:0.7rem;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);font-family:var(--font-ui);font-size:0.95rem;cursor:pointer">↻ '+(lang==='fr'?'Actualiser la liste':'Refresh list')+'</button>'+
+    '<div class="create-banner" onclick="openEventM()"><div class="cb-icon">＋</div><div class="cb-ttl">'+(lang==='fr'?'Créer un rendez-vous':'Create a prayer moment')+'</div><div class="cb-desc">'+(lang==='fr'?'Proposez un moment de prière collective à une date précise':'Propose a collective prayer moment at a specific date')+'</div></div>';
 }
 var rsvpBusy=false;
 async function toggleRSVP(id){
