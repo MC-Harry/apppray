@@ -1430,10 +1430,21 @@ var ENC=[
   {k:'isa41',fr:'« Ne crains rien, car je suis avec toi. » — Ésaïe 41:10',en:'“Fear thou not, for I am with thee.” — Isaiah 41:10'},
   {k:'phil4',fr:'« Ne vous inquiétez de rien… faites connaître vos besoins à Dieu. » — Philippiens 4:6',en:'“Be careful for nothing; but in every thing by prayer… let your requests be made known unto God.” — Philippians 4:6'},
   {k:'ps46',fr:'« Dieu est pour nous un refuge et un appui. » — Psaume 46:2',en:'“God is our refuge and strength, a very present help in trouble.” — Psalm 46:1'},
-  {k:'peace',fr:'Que la paix de Dieu garde ton cœur.',en:'May the peace of God guard your heart.'},
-  {k:'rejoice',fr:'Gloire à Dieu, je me réjouis avec toi !',en:'Glory to God, I rejoice with you!'}
+  {k:'peace',fr:'Que la paix de Dieu garde ton cœur.',en:'May the peace of God guard your heart.'}
 ];
-function encText(k){var e=ENC.find(function(x){return x.k===k;});return e?(lang==='fr'?e.fr:e.en):'';}
+/* Action de grâce : pour les prières exaucées et les témoignages */
+var THANKS=[
+  {k:'rejoice',fr:'Gloire à Dieu, je me réjouis avec toi !',en:'Glory to God, I rejoice with you!'},
+  {k:'thanks_with',fr:'Je rends grâce avec toi.',en:'I give thanks with you.'},
+  {k:'beautiful',fr:'Quel beau témoignage, Dieu est fidèle !',en:'What a beautiful testimony, God is faithful!'},
+  {k:'thank_lord',fr:'Merci Seigneur pour cette réponse !',en:'Thank you Lord for this answer!'},
+  {k:'ps118',fr:'« Louez l’Éternel, car il est bon, car sa miséricorde dure à toujours ! » — Psaume 118:1',en:'“O give thanks unto the LORD, for he is good: because his mercy endureth for ever.” — Psalm 118:1'},
+  {k:'ps103',fr:'« Mon âme, bénis l’Éternel, et n’oublie aucun de ses bienfaits ! » — Psaume 103:2',en:'“Bless the LORD, O my soul, and forget not all his benefits.” — Psalm 103:2'},
+  {k:'ps126',fr:'« L’Éternel a fait pour nous de grandes choses, nous sommes dans la joie. » — Psaume 126:3',en:'“The LORD hath done great things for us, whereof we are glad.” — Psalm 126:3'},
+  {k:'ps34',fr:'« Exaltez avec moi l’Éternel ! Célébrons tous son nom ! » — Psaume 34:4',en:'“O magnify the LORD with me, and let us exalt his name together.” — Psalm 34:3'},
+  {k:'thess5',fr:'« Rendez grâces en toutes choses. » — 1 Thessaloniciens 5:18',en:'“In every thing give thanks.” — 1 Thessalonians 5:18'}
+];
+function encText(k){var e=ENC.concat(THANKS).find(function(x){return x.k===k;});return e?(lang==='fr'?e.fr:e.en):'';}
 var REACTS={};
 async function loadReactions(ids){
   ids=(ids||[]).filter(function(x){return x&&String(x).length>20;});
@@ -1453,7 +1464,12 @@ function reactHTML(id,answered){
   var h='<div class="card-react" data-rx="'+id+'" data-ans="'+(answered?1:0)+'">';
   if(answered){h+=chip('glory','🙌',lang==='fr'?'Gloire à Dieu':'Glory to God',r.glory)+chip('amen','🙏','Amen',r.amen);}
   h+=chip('with_you','❤️',lang==='fr'?'Avec toi':'With you',r.with_you);
-  h+='<button class="rx-chip'+(r.my_enc?' on':'')+'" onclick="openEncM(\''+id+'\')">💬 <span>'+(own?(lang==='fr'?'Encouragements':'Encouragements'):(lang==='fr'?'Encourager':'Encourage'))+(r.enc?' · '+r.enc:'')+'</span></button>';
+  if(answered){
+    h+='<button class="rx-chip'+(r.my_thanks?' on':'')+'" onclick="openEncM(\''+id+'\',\'thanks\')">🔥 <span>'+(own?(lang==='fr'?'Actions de grâce':'Thanksgivings'):(lang==='fr'?'Rendre grâce':'Give thanks'))+(r.thanks?' · '+r.thanks:'')+'</span></button>';
+    if(r.enc)h+='<button class="rx-chip" onclick="openEncM(\''+id+'\',\'enc\')">💬 <span>'+(lang==='fr'?'Encouragements':'Encouragements')+' · '+r.enc+'</span></button>';
+  } else {
+    h+='<button class="rx-chip'+(r.my_enc?' on':'')+'" onclick="openEncM(\''+id+'\',\'enc\')">💬 <span>'+(own?(lang==='fr'?'Encouragements':'Encouragements'):(lang==='fr'?'Encourager':'Encourage'))+(r.enc?' · '+r.enc:'')+'</span></button>';
+  }
   return h+'</div>';
 }
 function refreshReactUI(id){
@@ -1479,14 +1495,19 @@ async function toggleReaction(id,kind){
   await loadReactions([id]);refreshReactUI(id);
   rxBusy=false;
 }
-async function openEncM(id){
+async function openEncM(id,kind){
+  kind=kind==='thanks'?'thanks':'enc';
   var r=REACTS[id]||{};var own=!!r.is_mine;
+  var LIST=kind==='thanks'?THANKS:ENC, myk=kind==='thanks'?r.my_thanks:r.my_enc;
+  var T=kind==='thanks'
+    ?{icon:'🔥',title:lang==='fr'?'Rendre grâce':'Give thanks',sub:own?(lang==='fr'?'Ceux qui rendent grâce avec vous':'Those giving thanks with you'):(lang==='fr'?'Rendez grâce avec cette personne — elle sera prévenue':'Give thanks with them — they will be notified'),empty:own?(lang==='fr'?'Personne pour le moment.':'No one yet.'):(lang==='fr'?'Soyez le premier à rendre grâce.':'Be the first to give thanks.')}
+    :{icon:'💬',title:lang==='fr'?'Encouragements':'Encouragements',sub:own?(lang==='fr'?'Les mots reçus pour votre prière':'Words received for your prayer'):(lang==='fr'?'Choisissez un mot pour l\'encourager — il sera prévenu':'Pick a word to encourage them — they will be notified'),empty:own?(lang==='fr'?'Aucun encouragement pour le moment.':'No encouragements yet.'):(lang==='fr'?'Soyez le premier à encourager.':'Be the first to encourage.')};
   var html='<div class="modal-ov" onclick="closeMod(event,\'enc-m\')"><div class="modal" onclick="event.stopPropagation()">'+
     '<div class="modal-handle" onclick="closeModDirect(\'enc-m\')"></div>'+
     '<div class="modal-close" onclick="closeModDirect(\'enc-m\')">✕</div>'+
-    '<div class="modal-head"><div class="modal-title">💬 '+(lang==='fr'?'Encouragements':'Encouragements')+'</div><div class="modal-sub">'+(own?(lang==='fr'?'Les mots reçus pour votre prière':'Words received for your prayer'):(lang==='fr'?'Choisissez un mot pour l\'encourager — il sera prévenu':'Pick a word to encourage them — they will be notified'))+'</div></div>'+
+    '<div class="modal-head"><div class="modal-title">'+T.icon+' '+T.title+'</div><div class="modal-sub">'+T.sub+'</div></div>'+
     '<div class="modal-body">'+
-      (own?'':ENC.map(function(e){return '<button class="enc-opt'+(r.my_enc===e.k?' on':'')+'" onclick="sendEnc(\''+id+'\',\''+e.k+'\')">'+(lang==='fr'?e.fr:e.en)+'</button>';}).join('')+'<div style="height:0.6rem"></div>')+
+      (own?'':LIST.map(function(e){return '<button class="enc-opt'+(myk===e.k?' on':'')+'" onclick="sendEnc(\''+id+'\',\''+e.k+'\',\''+kind+'\')">'+(lang==='fr'?e.fr:e.en)+'</button>';}).join('')+'<div style="height:0.6rem"></div>')+
       '<div class="m-lbl" style="margin-bottom:0.3rem">'+(lang==='fr'?'Déjà envoyés':'Already sent')+'</div><div id="enc-list" style="font-family:var(--font-ui);color:var(--text-dim);font-size:0.95rem">'+(lang==='fr'?'Chargement…':'Loading…')+'</div>'+
     '</div></div></div>';
   document.getElementById('modals').innerHTML='<div id="enc-m">'+html+'</div>';
@@ -1495,24 +1516,26 @@ async function openEncM(id){
   try{res=await supa.rpc('get_encouragements',{p_id:id});}catch(e){res={error:e};}
   var box=document.getElementById('enc-list');if(!box)return;
   if(res.error){box.textContent=lang==='fr'?'Impossible de charger.':'Could not load.';return;}
-  var list=res.data||[];
-  if(!list.length){box.textContent=own?(lang==='fr'?'Aucun encouragement pour le moment.':'No encouragements yet.'):(lang==='fr'?'Soyez le premier à encourager.':'Be the first to encourage.');return;}
+  var list=(res.data||[]).filter(function(x){return (x.kind||'enc')===kind;});
+  if(!list.length){box.textContent=T.empty;return;}
   box.innerHTML=list.map(function(x){return '<div class="enc-item"><div class="who">'+esc(x.is_mine?(lang==='fr'?'Vous':'You'):(x.author_name||(lang==='fr'?'Un membre':'A member')))+' · '+timeAgo(x.created_at,lang)+'</div>'+esc(encText(x.msg_key))+'</div>';}).join('');
 }
-async function sendEnc(id,k){
+async function sendEnc(id,k,kind){
   if(!currentUser)return;
+  kind=kind==='thanks'?'thanks':'enc';
   var res;
-  var had=!!(REACTS[id]&&REACTS[id].my_enc);
+  var rr=REACTS[id]||{};var had=!!(kind==='thanks'?rr.my_thanks:rr.my_enc);
   try{
-    /* premier encouragement : ajout ; sinon : on change seulement le mot choisi */
-    res=had?await supa.from('prayer_encouragements').update({msg_key:k,created_at:new Date().toISOString()}).eq('prayer_id',id).eq('user_id',currentUser.id)
-           :await supa.from('prayer_encouragements').insert({prayer_id:id,user_id:currentUser.id,msg_key:k});
+    /* premier envoi : ajout ; sinon : on change seulement le mot choisi */
+    res=had?await supa.from('prayer_encouragements').update({msg_key:k,created_at:new Date().toISOString()}).eq('prayer_id',id).eq('user_id',currentUser.id).eq('kind',kind)
+           :await supa.from('prayer_encouragements').insert({prayer_id:id,user_id:currentUser.id,msg_key:k,kind:kind});
     if(res&&res.error&&res.error.code==='23505')
-      res=await supa.from('prayer_encouragements').update({msg_key:k,created_at:new Date().toISOString()}).eq('prayer_id',id).eq('user_id',currentUser.id);
+      res=await supa.from('prayer_encouragements').update({msg_key:k,created_at:new Date().toISOString()}).eq('prayer_id',id).eq('user_id',currentUser.id).eq('kind',kind);
   }catch(e){res={error:e};}
   if(res&&res.error){console.warn('Encouragement :',res.error);showToast('⚠️',(lang==='fr'?'Impossible d\'envoyer':'Could not send')+(res.error.code?' (code '+res.error.code+')':' — '+(lang==='fr'?'vérifiez votre connexion':'check your connection')));return;}
   closeModDirect('enc-m');
-  showToast('💬',lang==='fr'?'Encouragement envoyé 🙏':'Encouragement sent 🙏');
+  if(kind==='thanks')showToast('🔥',lang==='fr'?'Action de grâce envoyée 🙌':'Thanksgiving sent 🙌');
+  else showToast('💬',lang==='fr'?'Encouragement envoyé 🙏':'Encouragement sent 🙏');
   await loadReactions([id]);refreshReactUI(id);
 }
 
@@ -2134,7 +2157,7 @@ function openCreateGrpM(){
     '<div class="modal-close" onclick="closeModDirect(\'cg-m\')">✕</div>'+
     '<div class="modal-head"><div class="modal-title">'+t('cg_ttl')+'</div><div class="modal-sub">'+t('cg_sub')+'</div></div>'+
     '<div class="modal-body">'+
-      '<div class="m-field"><label class="m-lbl">'+(lang==='fr'?'Icône du groupe':'Group icon')+'</label><div class="emoji-grid">'+['🙏','⛪','🌍','🔥','✝️','🏠','📖','🕊️','⚔️','🌱'].map(function(e,i){return '<div class="emoji-opt'+(i===0?' sel':'')+'" onclick="selEm(this)">'+e+'</div>';}).join('')+'</div></div>'+
+      '<div class="m-field"><label class="m-lbl">'+(lang==='fr'?'Icône du groupe':'Group icon')+'</label><div class="emoji-grid">'+['🙏','⛪','🌍','🔥','✝️','🏠','📖','🔥','⚔️','🌱'].map(function(e,i){return '<div class="emoji-opt'+(i===0?' sel':'')+'" onclick="selEm(this)">'+e+'</div>';}).join('')+'</div></div>'+
       '<div class="m-field"><label class="m-lbl">'+t('ml_gn')+'</label><input class="m-inp" id="cg-nm" type="text" maxlength="60" oninput="checkCG()" placeholder="'+t('gn_ph')+'"/></div>'+
       '<div class="m-field"><label class="m-lbl">'+t('ml_gd')+'</label><textarea class="m-ta" id="cg-desc" rows="2" placeholder="'+t('gd_ph')+'"></textarea></div>'+
       '<div class="m-field"><label class="m-lbl">'+t('ml_gt')+'</label><div class="type-opts">'+types.map(function(tp,i){return '<div class="type-opt'+(i===0?' active':'')+'" onclick="selType(this)">'+tp+'</div>';}).join('')+'</div></div>'+
