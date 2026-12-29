@@ -1004,8 +1004,21 @@ function goPage(id){
   var el=document.getElementById('p-'+id);
   if(el){el.classList.add('active');currentPage=id;onEnter(id);}
 }
+/* Garde l'écran courant dans l'adresse : un rafraîchissement revient au même endroit */
+function saveScreen(){
+  if(!currentUser||!history.replaceState)return;
+  var h={feed:'#feed',explore:(activeExpTab==='events'?'#rdv':'#explore'),groups:'#groups',profile:'#profile'}[currentPage];
+  if(h&&location.hash!==h){try{history.replaceState(null,'',h);}catch(e){}}
+}
+function restoreScreen(){
+  var h=location.hash;
+  if(h==='#rdv'){openRdvDeepLink();return;}
+  var m={'#explore':'explore','#groups':'groups','#profile':'profile'}[h];
+  navTo(m||'feed');
+}
 function navTo(id){
   goPage(id);
+  saveScreen();
   document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
   var suffix={feed:'1',explore:'2',groups:'3',profile:'4'};
   var map={feed:'f',explore:'e',groups:'g',profile:'p'};
@@ -1624,7 +1637,13 @@ function initPTR(){
   var fs=document.getElementById('feed-scroll');if(!fs)return;
   fs.addEventListener('touchstart',function(e){if(fs.scrollTop===0)ptrStart=e.touches[0].clientY;},{passive:true});
   fs.addEventListener('touchmove',function(e){if(ptrStart&&e.touches[0].clientY-ptrStart>60&&fs.scrollTop===0){ptrActive=true;var p=document.getElementById('ptr');if(p)p.classList.add('on');}},{passive:true});
-  fs.addEventListener('touchend',function(){if(ptrActive){ptrActive=false;setTimeout(function(){var p=document.getElementById('ptr');if(p)p.classList.remove('on');renderFeed();showToast('✓',lang==='fr'?'Feed actualisé':'Feed refreshed');},800);}ptrStart=0;});
+  fs.addEventListener('touchend',function(){if(ptrActive){ptrActive=false;setTimeout(function(){var p=document.getElementById('ptr');if(p)p.classList.remove('on');refreshScreen(true);showToast('✓',lang==='fr'?'Fil actualisé':'Feed refreshed');},500);}ptrStart=0;});
+  /* Explorer (dont Rendez-vous) : même geste */
+  var es=document.getElementById('exp-scroll');if(!es)return;
+  var eStart=0,eActive=false;
+  es.addEventListener('touchstart',function(e){if(es.scrollTop===0)eStart=e.touches[0].clientY;},{passive:true});
+  es.addEventListener('touchmove',function(e){if(eStart&&e.touches[0].clientY-eStart>60&&es.scrollTop===0)eActive=true;},{passive:true});
+  es.addEventListener('touchend',function(){if(eActive){eActive=false;if(activeExpTab==='events')renderEvents();else renderExpTab(activeExpTab);showToast('✓',lang==='fr'?'Actualisé':'Refreshed');}eStart=0;});
 }
 
 /* ═══════ EXPLORER ═══════ */
@@ -1634,7 +1653,7 @@ var CHALS=[{id:1,title:{fr:'30 jours de prière pour l\'Afrique',en:'30 days of 
 var TESTIS_EXP=[{av:'P',col:'#1D4ED8',name:'Pastor Emmanuel N.',flag:'🇳🇬',time:{fr:'il y a 2j',en:'2d ago'},title:{fr:'Opération cardiaque réussie',en:'Successful heart surgery'},body:{fr:'Il y a 3 semaines, je vous demandais de prier pour mon opération cardiaque. Aujourd\'hui je témoigne que Dieu est fidèle. Gloire à Dieu !',en:'3 weeks ago I asked you to pray for my heart surgery. Today I testify that God is faithful. Glory to God!'},r:[147,203,289]},{av:'M',col:'#065F46',name:'Marie-Claire K.',flag:'🇨🇩',time:{fr:'il y a 4j',en:'4d ago'},title:{fr:'Emploi retrouvé après 6 mois de prière',en:'Job found after 6 months of prayer'},body:{fr:'Six mois de prière, six mois d\'attente, six mois de confiance. Aujourd\'hui je commence un nouveau travail. Merci à tous !',en:'Six months of prayer, waiting, trust. Today I start a new job. Thank you all!'},r:[89,134,201]},{av:'S',col:'#7C3AED',name:'Sœur Adaeze M.',flag:'🇮🇳',time:{fr:'il y a 1 sem.',en:'1w ago'},title:{fr:'Notre équipe missionnaire est rentrée saine et sauve',en:'Our missionary team returned safe and sound'},body:{fr:'Après 3 semaines dans une zone à risque, notre équipe est rentrée. La protection de Dieu était réelle.',en:'After 3 weeks in a high-risk area, our team returned. God\'s protection was real.'},r:[212,178,345]}];
 var INTERS=[{av:'H',col:'#B91C1C',nm:'Daniel R.',ct:'1.2k',on:true,g:true},{av:'P',col:'#1D4ED8',nm:'Pastor E.',ct:'847',on:true,g:true},{av:'S',col:'#7C3AED',nm:'Sister A.',ct:'634',on:false,g:false},{av:'M',col:'#065F46',nm:'Marie-C.',ct:'521',on:true,g:false},{av:'J',col:'#92400E',nm:'Jean-B.',ct:'312',on:false,g:false},{av:'L',col:'#065F46',nm:'Lydia M.',ct:'298',on:true,g:false}];
 
-function expTab(tab,btn){document.querySelectorAll('#p-explore .tab').forEach(function(t){t.classList.remove('active');});btn.classList.add('active');activeExpTab=tab;renderExpTab(tab);}
+function expTab(tab,btn){document.querySelectorAll('#p-explore .tab').forEach(function(t){t.classList.remove('active');});btn.classList.add('active');activeExpTab=tab;renderExpTab(tab);saveScreen();}
 function renderExpTab(tab){var s=document.getElementById('exp-scroll');s.innerHTML='';setTimeout(function(){if(tab==='monde')renderMonde();else if(tab==='trends')renderTrends();else if(tab==='chals')renderChals();else if(tab==='events')renderEvents();else renderTestisExp();},20);}
 
 function renderMonde(){
@@ -2498,6 +2517,29 @@ function openRdvDeepLink(){
   document.querySelectorAll('#p-explore .tab').forEach(function(t){t.classList.remove('active');});
   var etr=document.getElementById('etr');if(etr)etr.classList.add('active');
 }
+/* Recharge l'écran affiché avec les données à jour */
+var lastRefresh=0;
+function refreshScreen(force){
+  if(!currentUser)return;
+  if(!force&&Date.now()-lastRefresh<5000)return;
+  lastRefresh=Date.now();
+  if(currentPage==='explore'&&activeExpTab==='events')renderEvents();
+  else if(currentPage==='feed'){loadRealPrayers().then(function(){renderFeed();});checkModPending();}
+  else if(currentPage==='profile'){renderProTab(activeProTab);}
+}
+/* Retour dans l'app (après une notification, un autre onglet…) : on actualise */
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')refreshScreen(false);});
+window.addEventListener('hashchange',function(){if(location.hash==='#rdv'&&currentUser&&!(currentPage==='explore'&&activeExpTab==='events'))openRdvDeepLink();});
+/* Clic sur une notification alors que l'app est déjà ouverte */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',function(e){
+    var d=e.data||{};
+    if(d.type==='navigate'&&currentUser){
+      if(String(d.url||'').indexOf('#rdv')!==-1)openRdvDeepLink();
+      else refreshScreen(true);
+    }
+  });
+}
 /* ═══════ INIT ═══════ */
 applyLang();
 registerSW();
@@ -2512,11 +2554,7 @@ setTimeout(initFX, 200);
   if(hasSession && !isRecovery){
     showToast('🙏', lang==='fr'?'Reconnecté — bienvenue !':'Reconnected — welcome!');
     updateTopbarAvatar();
-    if(window.location.hash==='#rdv'){
-      setTimeout(function(){ openRdvDeepLink(); }, 300);
-    } else {
-      setTimeout(function(){ navTo('feed'); }, 300);
-    }
+    setTimeout(function(){ restoreScreen(); }, 300);
   }
 })();
 
