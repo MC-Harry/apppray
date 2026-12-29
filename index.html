@@ -979,6 +979,7 @@ function openSettings(){
   });
 }
 async function doLogout(){
+  if(rtChannel){try{supa.removeChannel(rtChannel);}catch(e){}rtChannel=null;}
   await supa.auth.signOut();
   currentUser=null;currentProfile=null;
   prayedIds.clear();
@@ -1434,7 +1435,7 @@ function renderFeed(){
   cards.innerHTML=fps.map(cardHTML).join('');
 }
 function cardHTML(p){
-  var hp=prayedIds.has(p.id),cnt=hp?p.count+1:p.count,isExp=expandedIds.has(String(p.id));
+  var hp=prayedIds.has(p.id),cnt=p.count||0,isExp=expandedIds.has(String(p.id));
   var d={title:p.title[lang]||p.title.fr,body:p.body[lang]||p.body.fr,time:p.time[lang]||p.time.fr,upd:p.update?(p.update[lang]||p.update.fr):null};
   var cls='prayer-card'+(p.status==='urgent'?' urgent':p.status==='answered'?' answered':'');
   var bcls={urgent:'sbadge sb-u',ongoing:'sbadge sb-o',answered:'sbadge sb-a'}[p.status];
@@ -1475,34 +1476,45 @@ function cardHTML(p){
   '</div>';
 }
 function toggleExp(id){id=String(id);if(expandedIds.has(id))expandedIds.delete(id);else expandedIds.add(id);renderFeed();}
-function togglePray(e,id){
-  var was=prayedIds.has(id);
+var prayBusy=new Set();
+async function togglePray(e,id){
+  var p=PRAYERS.find(function(x){return String(x.id)===String(id);});
+  if(!p)return;
+  var key=p.id;
+  if(prayBusy.has(String(key)))return; /* clic déjà en cours : on ignore */
+  var was=prayedIds.has(key);
   if(was){
-    prayedIds.delete(id);
+    prayedIds.delete(key);p.count=Math.max(0,(p.count||0)-1);
     showToast('🙏',t('pray_removed'));
-    if(currentUser) togglePraySupport(id,false);
   } else {
-    prayedIds.add(id);
+    prayedIds.add(key);p.count=(p.count||0)+1;
     showToast('🙏',t('pray_added'));
     spawnParticles(e);
-    if(currentUser) togglePraySupport(id,true);
-    var p=PRAYERS.find(function(x){return x.id===id;});
-    if(p&&p.status==='answered') spawnConfetti();
+    if(p.status==='answered') spawnConfetti();
   }
-  // Mettre à jour le compteur local
-  var p=PRAYERS.find(function(x){return x.id===id;});
-  if(p&&!currentUser) p.count=was?Math.max(0,p.count-1):p.count+1;
-  if(p&&currentUser&&p._real) p.count=was?Math.max(0,p.count-1):p.count;
   renderFeed();
-  if(currentUser&&p&&p._real){
-    setTimeout(async function(){
-      var res=await supa.from('prayers').select('support_count').eq('id',id).single();
-      if(!res.error&&res.data){p.count=res.data.support_count;renderFeed();}
-    },2500);
-  } else {
-    if(p) p.count=was?Math.max(0,p.count-1):p.count+1;
+  if(!currentUser||!p._real)return; /* mode démo : rien n'est enregistré */
+  prayBusy.add(String(key));
+  var res;
+  try{
+    res=was
+      ? await supa.from('prayer_supports').delete().eq('prayer_id',key).eq('user_id',currentUser.id)
+      : await supa.from('prayer_supports').insert({prayer_id:key,user_id:currentUser.id});
+  }catch(err){res={error:err};}
+  if(res&&res.error&&res.error.code!=='23505'){
+    /* échec : on remet l'écran comme avant */
+    console.warn('ON PRIE :',res.error);
+    if(was){prayedIds.add(key);p.count=(p.count||0)+1;}
+    else{prayedIds.delete(key);p.count=Math.max(0,(p.count||0)-1);}
     renderFeed();
+    showToast('⚠️',lang==='fr'?'Impossible d\'enregistrer — vérifiez votre connexion':'Could not save — check your connection');
   }
+  /* relire le vrai compteur en base */
+  try{
+    var r=await supa.rpc('get_support_count',{p_id:key});
+    if(!r.error&&typeof r.data==='number'){p.count=r.data;renderFeed();}
+  }catch(err){}
+  prayBusy.delete(String(key));
 }
 function closeUB(){
   var el=document.getElementById('ub');if(!el)return;
@@ -2312,23 +2324,19 @@ async function loadProfile(){
 
 async function loadRealPrayers(){
   try{
-    var res=await supa.from('prayers')
-      .select('*, profiles(display_name,avatar_letter,avatar_color,country,city)')
-      .eq('visibility','world')
-      .order('created_at',{ascending:false})
-      .limit(20);
+    if(!currentUser) return false;
+    var res=await supa.rpc('get_feed',{p_limit:20});
     if(res.error||!res.data||res.data.length===0) return false;
     // Convertir format Supabase → format local
     var realPrayers=res.data.map(function(p){
-      var profile=p.profiles||{};
       return {
         id:p.id,
-        user:p.is_anonymous?null:(profile.display_name||'Utilisateur'),
+        user:p.is_anonymous?null:(p.author_name||'Membre'),
         anon:p.is_anonymous,
         flag:'🌍',
-        loc:profile.city||profile.country||'',
-        av:p.is_anonymous?'?':(profile.avatar_letter||'?'),
-        col:p.is_anonymous?'#374151':(profile.avatar_color||'#C8102E'),
+        loc:p.is_anonymous?'':(p.city||p.country||''),
+        av:p.is_anonymous?'?':(p.avatar_letter||'?'),
+        col:p.is_anonymous?'#374151':(p.avatar_color||'#C8102E'),
         time:{fr:timeAgo(p.created_at,'fr'),en:timeAgo(p.created_at,'en')},
         title:{fr:p.title,en:p.title},
         body:{fr:p.body||'',en:p.body||''},
@@ -2382,22 +2390,24 @@ async function loadUserSupports(){
 }
 
 // Souscrire aux nouvelles prières en temps réel
+var rtChannel=null;
 function subscribeToRealtime(){
-  supa.channel('prayers_feed')
+  if(rtChannel) return; /* déjà abonné */
+  rtChannel=supa.channel('prayers_feed')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'prayers'},async function(payload){
       var p=payload.new;
       if(p.visibility!=='world') return;
       var alreadyExists=PRAYERS.some(function(x){return x.id===p.id;});
 if(alreadyExists) return;
       var profile={display_name:'',avatar_letter:'?',avatar_color:'#C8102E',country:''};
-      try{
+      if(!p.is_anonymous) try{
         var pr=await supa.from('profiles').select('display_name,avatar_letter,avatar_color,country').eq('id',p.user_id).single();
         if(!pr.error&&pr.data) profile=pr.data;
       }catch(e){}
       var newP={
         id:p.id,user:p.is_anonymous?null:(profile.display_name||'Utilisateur'),anon:p.is_anonymous,flag:'🌍',loc:profile.country||'',
         av:p.is_anonymous?'?':(profile.avatar_letter||'?'),col:p.is_anonymous?'#374151':(profile.avatar_color||'#C8102E'),
-        time:{fr:'a l instant',en:'just now'},
+        time:{fr:"à l'instant",en:'just now'},
         title:{fr:p.title,en:p.title},
         body:{fr:p.body||'',en:p.body||''},
         count:0,cat:p.category,status:p.status,replies:0,vocal:false,online:true,update:null,_real:true
