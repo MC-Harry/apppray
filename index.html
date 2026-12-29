@@ -189,6 +189,14 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:998;op
 .sav:first-child{margin-left:0}
 .ctxt{font-family:var(--font-ui);font-size:0.95rem;color:var(--text-muted);flex:1}
 .ctxt strong{color:var(--text-dim);font-style:normal;font-weight:600}
+.card-react{display:flex;flex-wrap:wrap;gap:0.45rem;padding:0.6rem 1rem 0.8rem;border-top:1px solid var(--border)}
+.rx-chip{display:inline-flex;align-items:center;gap:0.35rem;min-height:40px;padding:0 0.8rem;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-family:var(--font-ui);font-size:0.9rem;cursor:pointer}
+.rx-chip.on{border-color:var(--gold);background:var(--gold-glow);color:var(--gold-light)}
+.rx-chip[disabled]{cursor:default;opacity:0.85}
+.enc-opt{display:block;width:100%;text-align:left;min-height:44px;padding:0.7rem 0.9rem;margin-bottom:0.45rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-ui);font-size:0.95rem;line-height:1.45;cursor:pointer}
+.enc-opt.on{border-color:var(--gold);background:var(--gold-glow)}
+.enc-item{padding:0.7rem 0;border-bottom:1px solid var(--border);font-family:var(--font-ui);font-size:0.95rem;line-height:1.5;color:var(--text)}
+.enc-item .who{font-size:0.85rem;color:var(--gold);margin-bottom:0.2rem}
 .card-acts{display:flex;align-items:center;border-top:1px solid var(--border)}
 .act-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:0.35rem;background:none;border:none;cursor:pointer;padding:0.7rem 0.3rem;transition:all 0.2s;color:var(--text-muted);position:relative}
 .act-btn:hover{background:rgba(255,255,255,0.03);color:var(--text-dim)}.act-btn:active{transform:scale(0.95)}
@@ -1414,6 +1422,93 @@ function filteredPrayers(){
   return PRAYERS.filter(function(p){if(activeCat==='urgent')return p.status==='urgent';return p.cat===activeCat;});
 }
 
+/* ═══════ RÉACTIONS ET ENCOURAGEMENTS ═══════ */
+var ENC=[
+  {k:'pray_tonight',fr:'Je prie pour toi ce soir.',en:'I am praying for you tonight.'},
+  {k:'god_faithful',fr:'Courage, Dieu est fidèle.',en:'Take heart, God is faithful.'},
+  {k:'not_alone',fr:'Tu n’es pas seul(e), je suis avec toi dans la prière.',en:'You are not alone, I stand with you in prayer.'},
+  {k:'isa41',fr:'« Ne crains rien, car je suis avec toi. » — Ésaïe 41:10',en:'“Fear thou not, for I am with thee.” — Isaiah 41:10'},
+  {k:'phil4',fr:'« Ne vous inquiétez de rien… faites connaître vos besoins à Dieu. » — Philippiens 4:6',en:'“Be careful for nothing; but in every thing by prayer… let your requests be made known unto God.” — Philippians 4:6'},
+  {k:'ps46',fr:'« Dieu est pour nous un refuge et un appui. » — Psaume 46:2',en:'“God is our refuge and strength, a very present help in trouble.” — Psalm 46:1'},
+  {k:'peace',fr:'Que la paix de Dieu garde ton cœur.',en:'May the peace of God guard your heart.'},
+  {k:'rejoice',fr:'Gloire à Dieu, je me réjouis avec toi !',en:'Glory to God, I rejoice with you!'}
+];
+function encText(k){var e=ENC.find(function(x){return x.k===k;});return e?(lang==='fr'?e.fr:e.en):'';}
+var REACTS={};
+async function loadReactions(ids){
+  ids=(ids||[]).filter(function(x){return x&&String(x).length>20;});
+  if(!currentUser||!ids.length)return;
+  try{
+    var r=await supa.rpc('get_reactions',{p_ids:ids});
+    if(!r.error&&r.data)r.data.forEach(function(x){REACTS[x.prayer_id]=x;});
+  }catch(e){console.warn('Réactions :',e);}
+}
+function reactHTML(id,answered){
+  var r=REACTS[id]||{amen:0,with_you:0,glory:0,enc:0,mine:[],my_enc:null,is_mine:false};
+  var mine=r.mine||[],own=!!r.is_mine;
+  function chip(kind,icon,lbl,n){
+    var on=mine.indexOf(kind)!==-1;
+    return '<button class="rx-chip'+(on?' on':'')+'" '+(own?'disabled ':'onclick="toggleReaction(\''+id+'\',\''+kind+'\')" ')+'aria-label="'+lbl+'">'+icon+' <span>'+lbl+(n?' · '+n:'')+'</span></button>';
+  }
+  var h='<div class="card-react" data-rx="'+id+'" data-ans="'+(answered?1:0)+'">';
+  if(answered){h+=chip('glory','🙌',lang==='fr'?'Gloire à Dieu':'Glory to God',r.glory)+chip('amen','🙏','Amen',r.amen);}
+  h+=chip('with_you','❤️',lang==='fr'?'Avec toi':'With you',r.with_you);
+  h+='<button class="rx-chip'+(r.my_enc?' on':'')+'" onclick="openEncM(\''+id+'\')">💬 <span>'+(own?(lang==='fr'?'Encouragements':'Encouragements'):(lang==='fr'?'Encourager':'Encourage'))+(r.enc?' · '+r.enc:'')+'</span></button>';
+  return h+'</div>';
+}
+function refreshReactUI(id){
+  document.querySelectorAll('[data-rx="'+id+'"]').forEach(function(el){el.outerHTML=reactHTML(id,el.getAttribute('data-ans')==='1');});
+}
+var rxBusy=false;
+async function toggleReaction(id,kind){
+  if(!currentUser||rxBusy)return;
+  var r=REACTS[id]||(REACTS[id]={amen:0,with_you:0,glory:0,enc:0,mine:[],my_enc:null,is_mine:false});
+  if(r.is_mine)return;
+  rxBusy=true;
+  var on=(r.mine||[]).indexOf(kind)!==-1;
+  /* affichage immédiat */
+  if(on){r.mine=r.mine.filter(function(k){return k!==kind;});r[kind]=Math.max(0,(r[kind]||0)-1);}
+  else{r.mine=(r.mine||[]).concat([kind]);r[kind]=(r[kind]||0)+1;}
+  refreshReactUI(id);
+  var res;
+  try{
+    res=on?await supa.from('prayer_reactions').delete().eq('prayer_id',id).eq('user_id',currentUser.id).eq('kind',kind)
+          :await supa.from('prayer_reactions').insert({prayer_id:id,user_id:currentUser.id,kind:kind});
+  }catch(e){res={error:e};}
+  if(res&&res.error&&res.error.code!=='23505'){console.warn('Réaction :',res.error);showToast('⚠️',lang==='fr'?'Impossible d\'enregistrer — vérifiez votre connexion':'Could not save — check your connection');}
+  await loadReactions([id]);refreshReactUI(id);
+  rxBusy=false;
+}
+async function openEncM(id){
+  var r=REACTS[id]||{};var own=!!r.is_mine;
+  var html='<div class="modal-ov" onclick="closeMod(event,\'enc-m\')"><div class="modal" onclick="event.stopPropagation()">'+
+    '<div class="modal-handle" onclick="closeModDirect(\'enc-m\')"></div>'+
+    '<div class="modal-close" onclick="closeModDirect(\'enc-m\')">✕</div>'+
+    '<div class="modal-head"><div class="modal-title">💬 '+(lang==='fr'?'Encouragements':'Encouragements')+'</div><div class="modal-sub">'+(own?(lang==='fr'?'Les mots reçus pour votre prière':'Words received for your prayer'):(lang==='fr'?'Choisissez un mot pour l\'encourager — il sera prévenu':'Pick a word to encourage them — they will be notified'))+'</div></div>'+
+    '<div class="modal-body">'+
+      (own?'':ENC.map(function(e){return '<button class="enc-opt'+(r.my_enc===e.k?' on':'')+'" onclick="sendEnc(\''+id+'\',\''+e.k+'\')">'+(lang==='fr'?e.fr:e.en)+'</button>';}).join('')+'<div style="height:0.6rem"></div>')+
+      '<div class="m-lbl" style="margin-bottom:0.3rem">'+(lang==='fr'?'Déjà envoyés':'Already sent')+'</div><div id="enc-list" style="font-family:var(--font-ui);color:var(--text-dim);font-size:0.95rem">'+(lang==='fr'?'Chargement…':'Loading…')+'</div>'+
+    '</div></div></div>';
+  document.getElementById('modals').innerHTML='<div id="enc-m">'+html+'</div>';
+  document.body.style.overflow='hidden';
+  var res;
+  try{res=await supa.rpc('get_encouragements',{p_id:id});}catch(e){res={error:e};}
+  var box=document.getElementById('enc-list');if(!box)return;
+  if(res.error){box.textContent=lang==='fr'?'Impossible de charger.':'Could not load.';return;}
+  var list=res.data||[];
+  if(!list.length){box.textContent=own?(lang==='fr'?'Aucun encouragement pour le moment.':'No encouragements yet.'):(lang==='fr'?'Soyez le premier à encourager.':'Be the first to encourage.');return;}
+  box.innerHTML=list.map(function(x){return '<div class="enc-item"><div class="who">'+esc(x.is_mine?(lang==='fr'?'Vous':'You'):(x.author_name||(lang==='fr'?'Un membre':'A member')))+' · '+timeAgo(x.created_at,lang)+'</div>'+esc(encText(x.msg_key))+'</div>';}).join('');
+}
+async function sendEnc(id,k){
+  if(!currentUser)return;
+  var res;
+  try{res=await supa.from('prayer_encouragements').upsert({prayer_id:id,user_id:currentUser.id,msg_key:k,created_at:new Date().toISOString()},{onConflict:'prayer_id,user_id'});}catch(e){res={error:e};}
+  if(res&&res.error){console.warn('Encouragement :',res.error);showToast('⚠️',lang==='fr'?'Impossible d\'envoyer — vérifiez votre connexion':'Could not send — check your connection');return;}
+  closeModDirect('enc-m');
+  showToast('💬',lang==='fr'?'Encouragement envoyé 🙏':'Encouragement sent 🙏');
+  await loadReactions([id]);refreshReactUI(id);
+}
+
 /* ═══════ PRAYER CARD ═══════ */
 function renderFeed(){
   var cards=document.getElementById('feed-cards');
@@ -1456,6 +1551,7 @@ function cardHTML(p){
         '<span class="ai">🙏</span><span class="al">'+(hp?t('prayed')+' ('+fmtN(cnt)+')':t('pray'))+'</span>'+
       '</button>'+
     '</div>'+
+    (p._real?reactHTML(p.id,p.status==='answered'):'')+
   '</div>';
 }
 function toggleExp(id){id=String(id);if(expandedIds.has(id))expandedIds.delete(id);else expandedIds.add(id);renderFeed();}
@@ -1689,6 +1785,8 @@ function renderTestisExp(){
     if(activeExpTab!=='testis')return;
     if(res.error){console.warn('Témoignages :',res.error);s.innerHTML='<div style="padding:3rem 1.5rem;text-align:center;color:var(--text-dim);font-size:1rem">'+(lang==='fr'?'Impossible de charger les témoignages. Touchez ↻ pour réessayer.':'Could not load testimonies. Tap ↻ to retry.')+'</div>';return;}
     var list=res.data||[];
+    await loadReactions(list.map(function(x){return x.id;}));
+    if(activeExpTab!=='testis')return;
     var intro='<div style="padding:1rem 1rem 0.4rem;font-family:var(--font-ui);font-size:0.95rem;color:var(--text-dim);line-height:1.5">'+(lang==='fr'?'Des prières exaucées, racontées par ceux qui les avaient confiées. Pour témoigner : Profil → Mes prières → « Prière exaucée ? Témoigner ».':'Answered prayers, told by those who shared them. To testify: Profile → My prayers → “Prayer answered?”.')+'</div>';
     if(!list.length){s.innerHTML=intro+'<div style="padding:2.5rem 1.5rem;text-align:center;color:var(--text-dim)"><div style="font-size:2rem;margin-bottom:0.7rem">✨</div><div style="font-family:var(--font-display);font-style:italic;font-size:1.1rem;line-height:1.6">'+(lang==='fr'?'Aucun témoignage pour le moment. Le premier sera peut-être le vôtre.':'No testimonies yet. The first one may be yours.')+'</div></div>';return;}
     s.innerHTML=intro+list.map(function(te){
@@ -1702,7 +1800,7 @@ function renderTestisExp(){
         '<div class="card-title">'+esc(te.title)+'</div>'+
         '<div class="testi-box"><div class="testi-lbl">✨ '+(lang==='fr'?'Témoignage':'Testimony')+'</div><div class="testi-txt">'+esc(te.testimony)+'</div></div>'+
         '<div class="pctr"><span class="ctxt"><strong>'+fmtN(te.support_count||0)+'</strong> '+((te.support_count||0)===1?t('have_prayed_1'):t('have_prayed'))+'</span></div>'+
-      '</div></div>';
+      '</div>'+reactHTML(te.id,true)+'</div>';
     }).join('')+'<div style="height:0.5rem"></div>';
   })();
 }
@@ -2133,6 +2231,7 @@ async function renderMyPrayers(){
   if(res.error){console.warn('Mes prières:',res.error);empty(lang==='fr'?'Impossible de charger vos prières. Vérifiez votre connexion.':'Could not load your prayers. Check your connection.');return;}
   var list=res.data||[];
   MYP=list;
+  await loadReactions(list.map(function(x){return x.id;}));
   var tot=0,ans=0;list.forEach(function(p){tot+=p.support_count||0;if(p.status==='answered')ans++;});
   setTxt('pst-pr',String(list.length));setTxt('pst-pp',fmtN(tot));setTxt('pst-an',String(ans));
   if(!list.length){empty(lang==='fr'?'Vous n\'avez pas encore publié de prière.':'You have not posted a prayer yet.');return;}
@@ -2145,6 +2244,7 @@ async function renderMyPrayers(){
       '<div class="mc-hdr"><div class="mc-ttl">'+esc(p.title)+'</div><span class="'+bcls+'"><span class="mc-dot"></span>'+blbl+'</span></div>'+
       (p.body?'<div class="mc-body">'+esc(p.body)+'</div>':'')+
       (st==='answered'&&p.testimony?'<div class="testi-box"><div class="testi-lbl">✨ '+(lang==='fr'?'Mon témoignage':'My testimony')+'</div><div class="testi-txt">'+esc(p.testimony)+'</div></div>':'')+
+      reactHTML(p.id,st==='answered')+
       '<button class="testi-btn" onclick="openTestiM(\''+p.id+'\')">'+(st==='answered'?(lang==='fr'?'✏️ Modifier mon témoignage':'✏️ Edit my testimony'):(lang==='fr'?'✨ Prière exaucée ? Témoigner':'✨ Prayer answered? Share a testimony'))+'</button>'+
       '<div class="mc-foot"><span class="mc-stat">🙏 '+(p.support_count||0)+'</span><span class="mc-stat">'+visLabel(p.visibility)+'</span>'+(cat?'<span class="mc-stat">'+cat+'</span>':'')+'<span class="mc-date">'+timeAgo(p.created_at,lang)+'</span></div>'+
     '</div>';
@@ -2393,7 +2493,7 @@ async function markRead(id){
   if(!n.read){n.read=true;updateNotifBadge();try{await supa.from('notifications').update({read:true}).eq('id',id).eq('user_id',currentUser.id);}catch(e){}}
   if(n.link){
     document.getElementById('notif-center').style.display='none';
-    if(n.link==='#temoignages'||n.link==='#rdv'){try{history.replaceState(null,'',n.link);}catch(e){}restoreScreen();}
+    if(n.link==='#temoignages'||n.link==='#rdv'||n.link==='#profile'){try{history.replaceState(null,'',n.link);}catch(e){}restoreScreen();}
   } else openNotifCenter();
 }
 async function markAllRead(){
@@ -2478,6 +2578,7 @@ async function loadRealPrayers(){
       };
     });
     PRAYERS=realPrayers;
+    await loadReactions(realPrayers.map(function(x){return x.id;}));
     return true;
   }catch(e){
     console.warn('Chargement prières:',e);
@@ -2601,6 +2702,7 @@ if('serviceWorker' in navigator){
     var d=e.data||{};
     if(d.type==='navigate'&&currentUser){
       if(String(d.url||'').indexOf('#rdv')!==-1)openRdvDeepLink();
+      else if(String(d.url||'').indexOf('#profile')!==-1){try{history.replaceState(null,'',"#profile");}catch(e){}restoreScreen();loadNotifs();}
       else if(String(d.url||'').indexOf('#temoignages')!==-1){try{history.replaceState(null,'',"#temoignages");}catch(e){}restoreScreen();loadNotifs();}
       else refreshScreen(true);
     }
