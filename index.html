@@ -28,7 +28,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:998;op
 #app{position:fixed;inset:0;max-width:480px;margin:0 auto;overflow:hidden}
 .page{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 0.3s var(--ease-out),transform 0.3s var(--ease-out);transform:translateY(8px)}
 .page.active{opacity:1;pointer-events:all;transform:translateY(0)}
-.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .scroll-area::-webkit-scrollbar{width:3px}
 .scroll-area::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px}
 /* TOPBAR */
@@ -1633,17 +1633,30 @@ async function submitPrayer(){
 }
 /* PTR */
 var ptrStart=0,ptrActive=false;
+/* Tirer vers le bas pour actualiser — fonctionne d'où que parte le doigt, tant que la liste est en haut */
+function attachPTR(el,onRefresh,bar){
+  if(!el)return;
+  var y0=null,armed=false;
+  el.addEventListener('touchstart',function(e){y0=(el.scrollTop<=5)?e.touches[0].clientY:null;armed=false;},{passive:true});
+  el.addEventListener('touchmove',function(e){
+    if(y0===null)return;
+    var dy=e.touches[0].clientY-y0;
+    if(dy<0&&el.scrollTop>5){y0=null;if(bar)bar.classList.remove('on');return;} /* on fait défiler la liste : pas d'actualisation */
+    if(dy>70){armed=true;if(bar)bar.classList.add('on');}
+  },{passive:true});
+  el.addEventListener('touchend',function(){
+    if(armed){armed=false;onRefresh();if(bar)setTimeout(function(){bar.classList.remove('on');},600);}
+    y0=null;
+  },{passive:true});
+}
 function initPTR(){
-  var fs=document.getElementById('feed-scroll');if(!fs)return;
-  fs.addEventListener('touchstart',function(e){if(fs.scrollTop===0)ptrStart=e.touches[0].clientY;},{passive:true});
-  fs.addEventListener('touchmove',function(e){if(ptrStart&&e.touches[0].clientY-ptrStart>60&&fs.scrollTop===0){ptrActive=true;var p=document.getElementById('ptr');if(p)p.classList.add('on');}},{passive:true});
-  fs.addEventListener('touchend',function(){if(ptrActive){ptrActive=false;setTimeout(function(){var p=document.getElementById('ptr');if(p)p.classList.remove('on');refreshScreen(true);showToast('✓',lang==='fr'?'Fil actualisé':'Feed refreshed');},500);}ptrStart=0;});
-  /* Explorer (dont Rendez-vous) : même geste */
-  var es=document.getElementById('exp-scroll');if(!es)return;
-  var eStart=0,eActive=false;
-  es.addEventListener('touchstart',function(e){if(es.scrollTop===0)eStart=e.touches[0].clientY;},{passive:true});
-  es.addEventListener('touchmove',function(e){if(eStart&&e.touches[0].clientY-eStart>60&&es.scrollTop===0)eActive=true;},{passive:true});
-  es.addEventListener('touchend',function(){if(eActive){eActive=false;if(activeExpTab==='events')renderEvents();else renderExpTab(activeExpTab);showToast('✓',lang==='fr'?'Actualisé':'Refreshed');}eStart=0;});
+  attachPTR(document.getElementById('feed-scroll'),function(){
+    refreshScreen(true);showToast('✓',lang==='fr'?'Fil actualisé':'Feed refreshed');
+  },document.getElementById('ptr'));
+  attachPTR(document.getElementById('exp-scroll'),function(){
+    if(activeExpTab==='events')renderEvents();else renderExpTab(activeExpTab);
+    showToast('✓',lang==='fr'?'Actualisé':'Refreshed');
+  },null);
 }
 
 /* ═══════ EXPLORER ═══════ */
